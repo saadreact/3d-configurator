@@ -13,7 +13,7 @@ function LoadingFallback() {
   );
 }
 
-function Scene3D() {
+function Scene3D({ stitchColor, fabricColor, fabricType, meshCustomizations }) {
   return (
     <div style={{ 
       width: '100vw', 
@@ -44,41 +44,56 @@ function Scene3D() {
       >
         {/* Set scene background to white */}
         <color attach="background" args={['#ffffff']} />
-        {/* Basic lighting setup for model visibility */}
-        <ambientLight intensity={0.8} color="#ffffff" />
+        {/* Improved lighting setup for materials and stitching */}
+        <ambientLight intensity={0.4} color="#ffffff" />
         
-        {/* Main directional light */}
+        {/* Main key light */}
         <directionalLight 
-          position={[5, 10, 5]} 
-          intensity={1.8}
+          position={[5, 8, 5]} 
+          intensity={2.2}
           color="#ffffff"
           castShadow
-          shadow-mapSize-width={1024}
-          shadow-mapSize-height={1024}
+          shadow-mapSize-width={2048}
+          shadow-mapSize-height={2048}
           shadow-camera-far={50}
           shadow-camera-left={-10}
           shadow-camera-right={10}
           shadow-camera-top={10}
           shadow-camera-bottom={-10}
+          shadow-bias={-0.0001}
         />
         
-        {/* Fill light */}
+        {/* Fill light from opposite side */}
         <directionalLight 
-          position={[-3, 5, -3]} 
+          position={[-4, 6, -3]} 
+          intensity={1.2}
+          color="#fff8e1"
+        />
+        
+        {/* Top rim light for definition */}
+        <directionalLight 
+          position={[0, 10, -6]} 
           intensity={0.8}
           color="#ffffff"
         />
         
-        {/* Rim light */}
-        <directionalLight 
-          position={[0, 2, -8]} 
-          intensity={0.6}
+        {/* Additional spot for material highlights */}
+        <spotLight
+          position={[3, 6, 8]}
+          angle={0.3}
+          penumbra={0.1}
+          intensity={1.5}
           color="#ffffff"
         />
         
         {/* Chair Model with Suspense for loading */}
         <Suspense fallback={<LoadingFallback />}>
-          <Model3D />
+          <Model3D 
+            stitchColor={stitchColor}
+            fabricColor={fabricColor}
+            fabricType={fabricType}
+            meshCustomizations={meshCustomizations}
+          />
         </Suspense>
         
         {/* Ground shadow removed for maximum brightness */}

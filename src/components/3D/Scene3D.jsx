@@ -83,17 +83,18 @@ function Scene3D() {
         
         {/* Ground shadow removed for maximum brightness */}
         
-        {/* Enhanced Controls */}
+        {/* Controls - Rotation and zoom around model origin */}
         <OrbitControls
-          enablePan={true}
+          enablePan={false}
           enableZoom={true}
           enableRotate={true}
-          minDistance={0.5}
-          maxDistance={7}
-          minPolarAngle={0}
-          maxPolarAngle={Math.PI / 2}
+          enableDamping={true}
+          dampingFactor={0.05}
+          target={[0, 0, 0]}
+          zoomSpeed={0.5}
+          minDistance={0.1}
+          maxDistance={3}
           autoRotate={false}
-          autoRotateSpeed={0.5}
         />
       </Canvas>
     </div>

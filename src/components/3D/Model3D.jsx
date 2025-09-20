@@ -473,16 +473,22 @@ function Model3D({
                 // Blend diamond pattern over AO result
                 vec3 afterDiamond = mix(afterAO, diamondSample.rgb * afterAO, diamondMask * 0.4);
                 
-                vec3 finalResult = afterDiamond;
+                // Step 4: Apply Stitch layer (PNG - with independent color control)
+                vec2 stitchUV = vec2(vUv.x, 1.0 - vUv.y); // Use same UV flip as AO
+                vec4 stitchSample = texture2D(stitchMap, stitchUV);
                 
-                /* REMAINING TEXTURE LAYERS - TEMPORARILY DISABLED
+                // Try both PNG alpha and luminance-based detection
+                float stitchAlpha = stitchSample.a;
                 
-                // Step 4: Apply Stitch
-                vec4 stitchSample = texture2D(stitchMap, vUv);
-                float stitchLuminance = dot(stitchSample.rgb, vec3(0.299, 0.587, 0.114));
-                float stitchMask = step(0.1, stitchLuminance) * (1.0 - step(0.9, stitchLuminance));
-                vec3 finalResult = mix(afterDiamond, stitchColor, stitchMask * 0.5);
-                */
+                // If alpha is not meaningful, use luminance detection
+                if (stitchAlpha < 0.01) {
+                  float stitchLuminance = dot(stitchSample.rgb, vec3(0.299, 0.587, 0.114));
+                  // Detect non-white/non-black areas for stitching
+                  stitchAlpha = step(0.1, stitchLuminance) * (1.0 - step(0.9, stitchLuminance));
+                }
+                
+                // Final stitch overlay with independent stitch color
+                vec3 finalResult = mix(afterDiamond, stitchColor, stitchAlpha * 0.8);
                 
                 gl_FragColor = vec4(finalResult, 1.0);
               }

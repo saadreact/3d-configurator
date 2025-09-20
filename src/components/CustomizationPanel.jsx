@@ -61,12 +61,12 @@ function CustomizationPanel({
     <div style={{
       position: 'absolute',
       top: '20px',
-      right: '20px',
+      left: '20px',
       background: 'rgba(255, 255, 255, 0.95)',
       padding: '20px',
       borderRadius: '12px',
       boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
-      minWidth: '320px',
+      minWidth: '420px',
       maxHeight: '90vh',
       overflowY: 'auto',
       fontFamily: 'Arial, sans-serif',
@@ -96,50 +96,47 @@ function CustomizationPanel({
           Fabric Type
         </h3>
         
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '8px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px' }}>
           {fabricTypeOptions.map((option) => (
             <button
               key={option.id}
               onClick={() => onFabricTypeChange(option.id)}
               style={{
-                padding: '12px',
+                padding: '8px',
                 border: fabricType === option.id ? '2px solid #007bff' : '1px solid #ddd',
-                borderRadius: '8px',
+                borderRadius: '6px',
                 background: fabricType === option.id ? '#f0f8ff' : '#ffffff',
                 cursor: 'pointer',
-                textAlign: 'left',
+                textAlign: 'center',
                 transition: 'all 0.2s',
                 display: 'flex',
+                flexDirection: 'column',
                 alignItems: 'center',
-                gap: '10px'
+                gap: '4px',
+                minHeight: '70px'
               }}
               title={option.description}
             >
               <span style={{ 
-                fontSize: '16px', 
+                fontSize: '14px', 
                 fontWeight: 'bold',
                 backgroundColor: fabricType === option.id ? '#007bff' : '#666',
                 color: 'white',
                 borderRadius: '50%',
-                width: '24px',
-                height: '24px',
+                width: '20px',
+                height: '20px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 flexShrink: 0
               }}>{option.icon}</span>
-              <div>
-                <div style={{ 
-                  fontSize: '13px', 
-                  fontWeight: fabricType === option.id ? 'bold' : 'normal',
-                  color: '#333',
-                  marginBottom: '2px'
-                }}>
-                  {option.name}
-                </div>
-                <div style={{ fontSize: '11px', color: '#666' }}>
-                  {option.description}
-                </div>
+              <div style={{ 
+                fontSize: '10px', 
+                fontWeight: fabricType === option.id ? 'bold' : 'normal',
+                color: '#333',
+                lineHeight: '1.2'
+              }}>
+                {option.name}
               </div>
             </button>
           ))}

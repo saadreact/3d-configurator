@@ -162,11 +162,17 @@ function Model3D({
       testMesh.castShadow = true;
       testMesh.receiveShadow = true;
       
-      // Create custom shader material immediately with placeholders
+      // Create custom shader material with premium leather properties
       const vertexShader = `
         varying vec2 vUv;
+        varying vec3 vNormal;
+        varying vec3 vWorldPosition;
+        
         void main() {
           vUv = uv;
+          vNormal = normalize(normalMatrix * normal);
+          vec4 worldPosition = modelMatrix * vec4(position, 1.0);
+          vWorldPosition = worldPosition.xyz;
           gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
         }
       `;
@@ -179,18 +185,42 @@ function Model3D({
         uniform bool hasBaseTexture;
         uniform bool hasStitchTexture;
         varying vec2 vUv;
+        varying vec3 vNormal;
+        varying vec3 vWorldPosition;
         
         void main() {
           // Start with base material color (fabric color)
-          vec3 finalColor = fabricColor;
+          vec3 baseColor = fabricColor;
           
+          // Apply base texture if available
           if (hasBaseTexture) {
             vec4 basePng = texture2D(baseTexture, vUv);
             float baseAlpha = dot(basePng.rgb, vec3(0.299, 0.587, 0.114));
             baseAlpha = step(0.1, baseAlpha);
-            finalColor = mix(finalColor, basePng.rgb, baseAlpha);
+            baseColor = mix(baseColor, basePng.rgb, baseAlpha);
           }
           
+          // Premium leather lighting calculation
+          vec3 normal = normalize(vNormal);
+          vec3 lightDir = normalize(vec3(1.0, 1.0, 1.0)); // Simple directional light
+          vec3 viewDir = normalize(cameraPosition - vWorldPosition);
+          
+          // Diffuse lighting (leather has soft diffuse reflection)
+          float NdotL = max(dot(normal, lightDir), 0.0);
+          vec3 diffuse = baseColor * NdotL * 0.8;
+          
+          // Ambient lighting (leather needs good ambient)
+          vec3 ambient = baseColor * 0.3;
+          
+          // Subtle specular for leather sheen (not too shiny)
+          vec3 reflectDir = reflect(-lightDir, normal);
+          float spec = pow(max(dot(viewDir, reflectDir), 0.0), 8.0); // Low shininess for leather
+          vec3 specular = vec3(0.1, 0.08, 0.06) * spec; // Warm specular tint
+          
+          // Combine for premium leather look
+          vec3 finalColor = ambient + diffuse + specular;
+          
+          // Apply stitch overlay
           if (hasStitchTexture) {
             vec4 stitchPng = texture2D(stitchTexture, vUv);
             float stitchAlpha = dot(stitchPng.rgb, vec3(0.299, 0.587, 0.114));

@@ -24,10 +24,12 @@ function CustomizationPanel({
   const fabricPresets = [
     { name: 'Brown Leather', value: '#8B4513' },
     { name: 'Black Leather', value: '#2C2C2C' },
+    { name: 'Charcoal', value: '#36454F' },
     { name: 'Tan Leather', value: '#D2B48C' },
     { name: 'Red Leather', value: '#A52A2A' },
     { name: 'Blue Fabric', value: '#4A90E2' },
     { name: 'Gray Fabric', value: '#666666' },
+    { name: 'Dark Gray', value: '#1C1C1C' },
   ];
   
   const fabricTypeOptions = [
@@ -36,6 +38,7 @@ function CustomizationPanel({
     { id: 'suede', name: 'Suede Material', icon: 'S', description: 'Soft brushed suede finish' },
     { id: 'vinyl', name: 'Synthetic Vinyl', icon: 'V', description: 'Durable synthetic material' },
     { id: 'mesh', name: 'Breathable Mesh', icon: 'M', description: 'Ventilated mesh fabric' },
+    { id: 'carbon', name: 'Carbon Fiber', icon: 'C', description: 'High-tech carbon fiber weave' },
   ];
   
   const meshParts = [

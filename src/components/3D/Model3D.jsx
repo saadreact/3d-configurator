@@ -3,6 +3,7 @@ import { useGLTF, useTexture } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { MODELS } from '../../config/assets';
+import { createCarbonFiberMaterial, updateCarbonFiberUniforms } from '../../shaders/CarbonFiberMaterial';
 
 function Model3D({ 
   stitchColor = '#ffffff',
@@ -11,6 +12,7 @@ function Model3D({
   meshCustomizations = {} // Individual mesh customizations
 }) {
   const meshRef = useRef();
+  const materialsRef = useRef(new Map()); // Track materials for updates
   
   // Get model configuration
   const modelConfig = MODELS['chair1'];
@@ -81,6 +83,15 @@ function Model3D({
       metalness: 0.0,
       normalScale: 2.0,
       textureRepeat: [4, 4],
+      hasStitching: false,
+      stitchIntensity: 0.0,
+    },
+    carbon: {
+      name: 'Carbon Fiber',
+      roughness: 0.1,
+      metalness: 0.8,
+      normalScale: 1.5,
+      textureRepeat: [2, 2],
       hasStitching: false,
       stitchIntensity: 0.0,
     }
@@ -212,7 +223,29 @@ function Model3D({
             }
           }
           
-          child.material = new THREE.MeshStandardMaterial(materialProps);
+          // Create material based on fabric type
+          if (finalFabricType === 'carbon') {
+            // Use carbon fiber shader material
+            console.log(`🎨 Applying CARBON FIBER shader to: ${child.name}`);
+            child.material = createCarbonFiberMaterial(finalFabricColor);
+            
+            // Store reference for dynamic updates
+            materialsRef.current.set(child.name, {
+              material: child.material,
+              type: 'carbon',
+              fabricColor: finalFabricColor
+            });
+          } else {
+            // Use standard PBR material
+            child.material = new THREE.MeshStandardMaterial(materialProps);
+            
+            // Store reference for dynamic updates
+            materialsRef.current.set(child.name, {
+              material: child.material,
+              type: 'standard',
+              fabricColor: finalFabricColor
+            });
+          }
           child.castShadow = true;
           child.receiveShadow = true;
           
@@ -229,13 +262,30 @@ function Model3D({
     }
   }, [scene, textures, fabricColor, stitchColor, fabricType, meshCustomizations]);
 
-  // Optional rotation animation
-  useFrame((state) => {
-    if (meshRef.current) {
-      // Subtle rotation for showcase
-      meshRef.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.2) * 0.1;
-    }
-  });
+  // Handle dynamic material updates
+  useEffect(() => {
+    materialsRef.current.forEach((materialData, meshName) => {
+      const meshCustomization = meshCustomizations[meshName] || {};
+      const newFabricColor = meshCustomization.fabricColor || fabricColor;
+      
+      if (materialData.type === 'carbon') {
+        // Update carbon fiber shader uniforms
+        if (materialData.fabricColor !== newFabricColor) {
+          updateCarbonFiberUniforms(materialData.material, newFabricColor);
+          materialData.fabricColor = newFabricColor;
+        }
+      } else if (materialData.type === 'standard') {
+        // Update standard material colors
+        if (materialData.fabricColor !== newFabricColor) {
+          materialData.material.color.set(newFabricColor);
+          materialData.fabricColor = newFabricColor;
+        }
+      }
+    });
+  }, [fabricColor, fabricType, meshCustomizations]);
+
+  // Removed automatic rotation - model is now static
+  // You can control rotation manually with OrbitControls
 
   return (
     <primitive

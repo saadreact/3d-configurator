@@ -23,6 +23,7 @@ function Model3D({
   const textures = useTexture({
     baseColor: modelConfig.textures.baseColor,
     normal: modelConfig.textures.normal,
+    diamondNormal: modelConfig.textures.diamondNormal,
     roughness: modelConfig.textures.roughness,
     metallic: modelConfig.textures.metallic,
     ao: modelConfig.textures.ao,
@@ -461,16 +462,20 @@ function Model3D({
                 // AO should darken areas but not make them completely black
                 vec3 afterAO = leatherBase * mix(0.4, 1.0, aoIntensity);
                 
-                vec3 finalResult = afterAO;
+                // Step 3: Apply Diamond Normal layer (JPG - white transparent, pattern visible)
+                vec2 diamondUV = vec2(vUv.x, 1.0 - vUv.y); // Use same UV flip as AO
+                vec4 diamondSample = texture2D(diamondNormalMap, diamondUV);
+                
+                // Detect non-white areas for diamond pattern
+                float diamondLuminance = dot(diamondSample.rgb, vec3(0.299, 0.587, 0.114));
+                float diamondMask = 1.0 - step(0.85, diamondLuminance); // White (>0.85) becomes transparent
+                
+                // Blend diamond pattern over AO result
+                vec3 afterDiamond = mix(afterAO, diamondSample.rgb * afterAO, diamondMask * 0.4);
+                
+                vec3 finalResult = afterDiamond;
                 
                 /* REMAINING TEXTURE LAYERS - TEMPORARILY DISABLED
-                // Step 2: Apply AO - ENABLED ABOVE
-                
-                // Step 3: Apply Diamond  
-                vec4 diamondSample = texture2D(diamondNormalMap, vUv);
-                float diamondLuminance = dot(diamondSample.rgb, vec3(0.299, 0.587, 0.114));
-                float diamondMask = 1.0 - step(0.9, diamondLuminance);
-                vec3 afterDiamond = mix(afterAO, diamondSample.rgb * afterAO, diamondMask * 0.2);
                 
                 // Step 4: Apply Stitch
                 vec4 stitchSample = texture2D(stitchMap, vUv);

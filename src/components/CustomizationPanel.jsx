@@ -315,50 +315,26 @@ function CustomizationPanel({
                   {part.displayName}
                 </h4>
                 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-                  {/* Fabric Color */}
-                  <div>
-                    <label style={{ fontSize: '11px', color: '#666', marginBottom: '4px', display: 'block' }}>
-                      Fabric Color:
-                    </label>
-                    <input
-                      type="color"
-                      value={customization.fabricColor || fabricColor}
-                      onChange={(e) => onMeshCustomizationChange(part.name, {
-                        ...customization,
-                        fabricColor: e.target.value
-                      })}
-                      style={{
-                        width: '100%',
-                        height: '25px',
-                        border: 'none',
-                        borderRadius: '4px',
-                        cursor: 'pointer'
-                      }}
-                    />
-                  </div>
-                  
-                  {/* Stitch Color */}
-                  <div>
-                    <label style={{ fontSize: '11px', color: '#666', marginBottom: '4px', display: 'block' }}>
-                      Stitch Color:
-                    </label>
-                    <input
-                      type="color"
-                      value={customization.stitchColor || stitchColor}
-                      onChange={(e) => onMeshCustomizationChange(part.name, {
-                        ...customization,
-                        stitchColor: e.target.value
-                      })}
-                      style={{
-                        width: '100%',
-                        height: '25px',
-                        border: 'none',
-                        borderRadius: '4px',
-                        cursor: 'pointer'
-                      }}
-                    />
-                  </div>
+                <div>
+                  {/* Fabric Color Only */}
+                  <label style={{ fontSize: '11px', color: '#666', marginBottom: '4px', display: 'block' }}>
+                    Color:
+                  </label>
+                  <input
+                    type="color"
+                    value={customization.fabricColor || fabricColor}
+                    onChange={(e) => onMeshCustomizationChange(part.name, {
+                      ...customization,
+                      fabricColor: e.target.value
+                    })}
+                    style={{
+                      width: '100%',
+                      height: '30px',
+                      border: 'none',
+                      borderRadius: '4px',
+                      cursor: 'pointer'
+                    }}
+                  />
                 </div>
                 
                 {/* Reset Button */}

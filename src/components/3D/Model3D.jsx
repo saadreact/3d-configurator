@@ -442,17 +442,58 @@ function Model3D({
               varying vec3 vNormal;
               varying vec3 vWorldPosition;
               
+              // Procedural leather grain function - creates honeycomb/pebbled texture
+              float leatherGrain(vec2 uv, float scale) {
+                vec2 grid = uv * scale;
+                vec2 gridId = floor(grid);
+                vec2 gridUv = fract(grid);
+                
+                // Create hexagonal pattern for leather pebbles
+                vec2 hex = gridUv - 0.5;
+                float hexDist = max(abs(hex.x * 0.866 + hex.y * 0.5), abs(hex.x * 0.866 - hex.y * 0.5));
+                hexDist = max(hexDist, abs(hex.x));
+                
+                // Add randomness for natural variation
+                float random = fract(sin(dot(gridId, vec2(12.9898, 78.233))) * 43758.5453);
+                float pebbleSize = 0.3 + 0.2 * random;
+                
+                // Create pebbled surface
+                float grain = 1.0 - smoothstep(pebbleSize - 0.1, pebbleSize, hexDist);
+                grain *= 0.8 + 0.4 * random; // Vary intensity
+                
+                return grain;
+              }
+              
               void main() {
-                // DEBUG: Start with just the base leather color to verify it works
+                // Base leather color
                 vec3 baseLeatherColor = fabricColor;
                 
-                // Simple leather lighting
+                // Generate procedural leather grain at multiple scales - ultra fine
+                float grain1 = leatherGrain(vUv, 400.0); // Ultra fine grain
+                float grain2 = leatherGrain(vUv, 300.0); // Very fine grain  
+                float grain3 = leatherGrain(vUv, 200.0); // Fine grain
+                
+                // Combine grains for realistic leather texture
+                float combinedGrain = grain1 * 0.6 + grain2 * 0.3 + grain3 * 0.1;
+                
+                // Apply grain to base color
+                vec3 grainedLeather = baseLeatherColor * (0.7 + 0.3 * combinedGrain);
+                
+                // Enhanced leather lighting with grain affecting roughness
                 vec3 normal = normalize(vNormal);
                 vec3 lightDir = normalize(vec3(1.0, 1.0, 1.0));
+                vec3 viewDir = normalize(cameraPosition - vWorldPosition);
+                
                 float NdotL = max(dot(normal, lightDir), 0.0);
-                vec3 diffuse = baseLeatherColor * NdotL * 0.8;
-                vec3 ambient = baseLeatherColor * 0.4;
-                vec3 leatherBase = ambient + diffuse;
+                vec3 diffuse = grainedLeather * NdotL * 0.8;
+                vec3 ambient = grainedLeather * 0.3;
+                
+                // Premium leather specular with grain variation
+                vec3 reflectDir = reflect(-lightDir, normal);
+                float spec = pow(max(dot(viewDir, reflectDir), 0.0), 12.0 + 8.0 * combinedGrain);
+                vec3 specular = vec3(0.12, 0.10, 0.08) * spec * (0.8 + 0.4 * combinedGrain);
+                
+                vec3 leatherBase = ambient + diffuse + specular;
                 
                 // Simple UV flip for AO texture
                 vec2 aoUV = vec2(vUv.x, 1.0 - vUv.y); // Flip vertical

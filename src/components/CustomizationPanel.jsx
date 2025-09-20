@@ -300,65 +300,67 @@ function CustomizationPanel({
             Individual Mesh Control
           </h3>
           
-          {meshParts.map(part => {
-            const customization = meshCustomizations[part.name] || {};
-            return (
-              <div key={part.name} style={{
-                padding: '12px',
-                border: '1px solid #ddd',
-                borderRadius: '6px',
-                marginBottom: '10px',
-                background: '#fafafa'
-              }}>
-                <h4 style={{ margin: '0 0 8px 0', fontSize: '13px', color: '#333' }}>
-                  {part.displayName}
-                </h4>
-                
-                <div>
-                  {/* Fabric Color Only */}
-                  <label style={{ fontSize: '11px', color: '#666', marginBottom: '4px', display: 'block' }}>
-                    Color:
-                  </label>
-                  <input
-                    type="color"
-                    value={customization.fabricColor || fabricColor}
-                    onChange={(e) => onMeshCustomizationChange(part.name, {
-                      ...customization,
-                      fabricColor: e.target.value
-                    })}
-                    onFocus={() => onMeshHighlight && onMeshHighlight(part.name)}
-                    onBlur={() => onMeshUnhighlight && onMeshUnhighlight()}
-                    onMouseEnter={() => onMeshHighlight && onMeshHighlight(part.name)}
-                    onMouseLeave={() => onMeshUnhighlight && onMeshUnhighlight()}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px' }}>
+            {meshParts.map(part => {
+              const customization = meshCustomizations[part.name] || {};
+              return (
+                <div key={part.name} style={{
+                  padding: '10px',
+                  border: '1px solid #ddd',
+                  borderRadius: '6px',
+                  background: '#fafafa'
+                }}>
+                  <h4 style={{ margin: '0 0 8px 0', fontSize: '12px', color: '#333' }}>
+                    {part.displayName}
+                  </h4>
+                  
+                  <div>
+                    {/* Fabric Color Only */}
+                    <label style={{ fontSize: '10px', color: '#666', marginBottom: '4px', display: 'block' }}>
+                      Color:
+                    </label>
+                    <input
+                      type="color"
+                      value={customization.fabricColor || fabricColor}
+                      onChange={(e) => onMeshCustomizationChange(part.name, {
+                        ...customization,
+                        fabricColor: e.target.value
+                      })}
+                      onFocus={() => onMeshHighlight && onMeshHighlight(part.name)}
+                      onBlur={() => onMeshUnhighlight && onMeshUnhighlight()}
+                      onMouseEnter={() => onMeshHighlight && onMeshHighlight(part.name)}
+                      onMouseLeave={() => onMeshUnhighlight && onMeshUnhighlight()}
+                      style={{
+                        width: '100%',
+                        height: '25px',
+                        border: 'none',
+                        borderRadius: '4px',
+                        cursor: 'pointer'
+                      }}
+                    />
+                  </div>
+                  
+                  {/* Reset Button */}
+                  <button
+                    onClick={() => onMeshCustomizationChange(part.name, {})}
                     style={{
-                      width: '100%',
-                      height: '30px',
-                      border: 'none',
-                      borderRadius: '4px',
-                      cursor: 'pointer'
+                      marginTop: '6px',
+                      padding: '3px 6px',
+                      border: '1px solid #dc3545',
+                      borderRadius: '3px',
+                      background: '#ffffff',
+                      color: '#dc3545',
+                      fontSize: '9px',
+                      cursor: 'pointer',
+                      width: '100%'
                     }}
-                  />
+                  >
+                    Reset
+                  </button>
                 </div>
-                
-                {/* Reset Button */}
-                <button
-                  onClick={() => onMeshCustomizationChange(part.name, {})}
-                  style={{
-                    marginTop: '8px',
-                    padding: '4px 8px',
-                    border: '1px solid #dc3545',
-                    borderRadius: '4px',
-                    background: '#ffffff',
-                    color: '#dc3545',
-                    fontSize: '10px',
-                    cursor: 'pointer'
-                  }}
-                >
-                  Reset
-                </button>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       )}
 

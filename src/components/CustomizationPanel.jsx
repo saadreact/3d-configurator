@@ -39,6 +39,7 @@ function CustomizationPanel({
     { id: 'vinyl', name: 'Synthetic Vinyl', icon: 'V', description: 'Durable synthetic material' },
     { id: 'mesh', name: 'Breathable Mesh', icon: 'M', description: 'Ventilated mesh fabric' },
     { id: 'carbon', name: 'Carbon Fiber', icon: 'C', description: 'High-tech carbon fiber weave' },
+    { id: 'debug_texture', name: 'Debug Texture', icon: 'DT', description: 'Test PNG texture with color control' },
   ];
   
   const meshParts = [

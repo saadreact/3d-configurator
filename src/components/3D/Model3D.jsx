@@ -13,14 +13,13 @@ function Model3D({
 }) {
   const meshRef = useRef();
   const materialsRef = useRef(new Map()); // Track materials for updates
+  const testBoxRef = useRef();
   
   // Get model configuration
   const modelConfig = MODELS['chair1'];
   
-  // Load the GLTF model
+  // Always load the GLTF model and textures (hooks must be called consistently)
   const { scene } = useGLTF(modelConfig.model);
-  
-  // Load textures from config
   const textures = useTexture({
     baseColor: modelConfig.textures.baseColor,
     normal: modelConfig.textures.normal,
@@ -94,6 +93,15 @@ function Model3D({
       textureRepeat: [2, 2],
       hasStitching: false,
       stitchIntensity: 0.0,
+    },
+    debug_texture: {
+      name: 'Debug Texture',
+      roughness: 0.5,
+      metalness: 0.0,
+      normalScale: 1.0,
+      textureRepeat: [1, 1],
+      hasStitching: true,
+      stitchIntensity: 1.0,
     }
   };
   
@@ -141,9 +149,140 @@ function Model3D({
     return 'frame'; // Default fallback
   };
   
-  // Setup multi-part material system
+  // Create test box for debug texture
   useEffect(() => {
-    if (scene && textures.baseColor) {
+    if (fabricType === 'debug_texture') {
+      console.log('🔍 Creating test box for debug texture');
+      
+      // Create test box geometry
+      const geometry = new THREE.BoxGeometry(2, 2, 2);
+      const testMesh = new THREE.Mesh(geometry);
+      testMesh.name = 'debug_box';
+      testMesh.position.set(0, 0, 0);
+      testMesh.castShadow = true;
+      testMesh.receiveShadow = true;
+      
+      // Create custom shader material immediately with placeholders
+      const vertexShader = `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `;
+      
+      const fragmentShader = `
+        uniform sampler2D baseTexture;
+        uniform sampler2D stitchTexture;
+        uniform vec3 fabricColor;
+        uniform vec3 stitchColor;
+        uniform bool hasBaseTexture;
+        uniform bool hasStitchTexture;
+        varying vec2 vUv;
+        
+        void main() {
+          // Start with base material color (fabric color)
+          vec3 finalColor = fabricColor;
+          
+          if (hasBaseTexture) {
+            vec4 basePng = texture2D(baseTexture, vUv);
+            float baseAlpha = dot(basePng.rgb, vec3(0.299, 0.587, 0.114));
+            baseAlpha = step(0.1, baseAlpha);
+            finalColor = mix(finalColor, basePng.rgb, baseAlpha);
+          }
+          
+          if (hasStitchTexture) {
+            vec4 stitchPng = texture2D(stitchTexture, vUv);
+            float stitchAlpha = dot(stitchPng.rgb, vec3(0.299, 0.587, 0.114));
+            stitchAlpha = step(0.1, stitchAlpha);
+            finalColor = mix(finalColor, stitchColor, stitchAlpha * 0.9);
+          }
+          
+          gl_FragColor = vec4(finalColor, 1.0);
+        }
+      `;
+      
+      // Create shader material immediately
+      testMesh.material = new THREE.ShaderMaterial({
+        uniforms: {
+          baseTexture: { value: null },
+          stitchTexture: { value: null },
+          fabricColor: { value: new THREE.Color(fabricColor) },
+          stitchColor: { value: new THREE.Color(stitchColor) },
+          hasBaseTexture: { value: false },
+          hasStitchTexture: { value: false }
+        },
+        vertexShader,
+        fragmentShader,
+        side: THREE.DoubleSide
+      });
+      
+      console.log('DEBUG: Custom shader material created immediately');
+      
+      // Store reference immediately so box appears
+      testBoxRef.current = testMesh;
+      materialsRef.current.set('debug_box', {
+        material: testMesh.material,
+        type: 'debugTexture',
+        fabricColor: fabricColor,
+        stitchColor: stitchColor
+      });
+      
+      // Load textures asynchronously
+      const loader = new THREE.TextureLoader();
+      
+      // Load base stitch texture (stich_png1.png as base)
+      loader.load(
+        '/assets/textures/1/stich_png1.png',
+        (baseTexture) => {
+          console.log('DEBUG: Base texture (stich_png1.png) loaded');
+          baseTexture.wrapS = baseTexture.wrapT = THREE.RepeatWrapping;
+          baseTexture.repeat.set(2, 2);
+          baseTexture.colorSpace = THREE.SRGBColorSpace;
+          
+          // Update existing shader uniforms
+          testMesh.material.uniforms.baseTexture.value = baseTexture;
+          testMesh.material.uniforms.hasBaseTexture.value = true;
+          console.log('DEBUG: Base texture added to shader');
+          
+          // Load stitch texture (overlay)
+          loader.load(
+            '/assets/textures/1/stich_png.png',
+            (stitchTexture) => {
+              console.log('DEBUG: Stitch texture loaded');
+              stitchTexture.wrapS = stitchTexture.wrapT = THREE.RepeatWrapping;
+              stitchTexture.repeat.set(1, 1);
+              stitchTexture.colorSpace = THREE.SRGBColorSpace;
+              
+              // Update existing shader uniforms
+              testMesh.material.uniforms.stitchTexture.value = stitchTexture;
+              testMesh.material.uniforms.hasStitchTexture.value = true;
+              
+              console.log('DEBUG: Both textures loaded and added to shader uniforms');
+            },
+            undefined,
+            (error) => {
+              console.error('DEBUG: Failed to load stitch texture:', error);
+            }
+          );
+        },
+        undefined,
+        (error) => {
+          console.error('DEBUG: Failed to load base texture (stich_png1.png):', error);
+          // Keep shader material with fabric color only
+        }
+      );
+      
+    } else {
+      // Clear test box if not debug texture
+      testBoxRef.current = null;
+      materialsRef.current.delete('debug_box');
+    }
+  }, [fabricType]); // Only depend on fabricType, not colors
+  
+  // Setup multi-part material system (skip for debug_texture)
+  useEffect(() => {
+    if (fabricType !== 'debug_texture' && scene && textures.baseColor) {
       console.log('🔧 Setting up multi-part material system');
       
       // Configure textures
@@ -235,6 +374,7 @@ function Model3D({
               type: 'carbon',
               fabricColor: finalFabricColor
             });
+          // debug_texture handled by test box, skip chair model processing
           } else {
             // Use standard PBR material
             child.material = new THREE.MeshStandardMaterial(materialProps);
@@ -267,6 +407,7 @@ function Model3D({
     materialsRef.current.forEach((materialData, meshName) => {
       const meshCustomization = meshCustomizations[meshName] || {};
       const newFabricColor = meshCustomization.fabricColor || fabricColor;
+      const newStitchColor = meshCustomization.stitchColor || stitchColor;
       
       if (materialData.type === 'carbon') {
         // Update carbon fiber shader uniforms
@@ -274,27 +415,104 @@ function Model3D({
           updateCarbonFiberUniforms(materialData.material, newFabricColor);
           materialData.fabricColor = newFabricColor;
         }
+      } else if (materialData.type === 'debugTexture') {
+        // Update debug texture colors separately
+        let updated = false;
+        
+        // Debug current values
+        console.log('DEBUG: Checking colors for debug_box:', {
+          storedFabric: materialData.fabricColor,
+          newFabric: newFabricColor,
+          storedStitch: materialData.stitchColor, 
+          newStitch: newStitchColor,
+          hasUniforms: !!materialData.material.uniforms
+        });
+        
+        // Update fabric color (affects base material color)
+        if (materialData.fabricColor !== newFabricColor) {
+          console.log('🔥 FABRIC COLOR CHANGE DETECTED!');
+          if (materialData.material.uniforms && materialData.material.uniforms.fabricColor) {
+            // Custom shader material
+            materialData.material.uniforms.fabricColor.value.set(newFabricColor);
+            materialData.material.needsUpdate = true;
+            console.log('DEBUG: Updated shader fabric color to:', newFabricColor, materialData.material.uniforms.fabricColor.value);
+          } else {
+            // Standard material
+            materialData.material.color.set(newFabricColor);
+            console.log('DEBUG: Updated standard fabric color to:', newFabricColor);
+          }
+          materialData.fabricColor = newFabricColor;
+          updated = true;
+        }
+        
+        // Update stitch color (affects top PNG layer)
+        if (materialData.stitchColor !== newStitchColor) {
+          console.log('🔥 STITCH COLOR CHANGE DETECTED!');
+          console.log('DEBUG: Changing stitch color from', materialData.stitchColor, 'to', newStitchColor);
+          
+          if (materialData.material.uniforms && materialData.material.uniforms.stitchColor) {
+            // Custom shader material
+            materialData.material.uniforms.stitchColor.value.set(newStitchColor);
+            materialData.material.needsUpdate = true;
+            console.log('DEBUG: Updated shader stitch color to:', newStitchColor);
+            console.log('DEBUG: Shader stitch uniform now:', materialData.material.uniforms.stitchColor.value);
+          } else {
+            // Standard material with emissive
+            materialData.material.emissive.set(newStitchColor);
+            console.log('DEBUG: Updated standard emissive color to:', newStitchColor);
+          }
+          
+          materialData.stitchColor = newStitchColor;
+          updated = true;
+        }
+        
+        if (updated && materialData.material.emissiveMap) {
+          console.log('DEBUG: Both textures active - brick tinted by fabric, stitch tinted by stitch color');
+        }
       } else if (materialData.type === 'standard') {
         // Update standard material colors
         if (materialData.fabricColor !== newFabricColor) {
           materialData.material.color.set(newFabricColor);
           materialData.fabricColor = newFabricColor;
         }
+        // Update emissive color for stitching on standard materials
+        if (materialData.material.emissive && materialData.stitchColor !== newStitchColor) {
+          materialData.material.emissive.set(newStitchColor);
+          materialData.stitchColor = newStitchColor;
+        }
       }
     });
-  }, [fabricColor, fabricType, meshCustomizations]);
+  }, [fabricColor, stitchColor, fabricType, meshCustomizations]);
 
   // Removed automatic rotation - model is now static
   // You can control rotation manually with OrbitControls
 
   return (
-    <primitive
-      ref={meshRef}
-      object={scene}
-      scale={modelConfig?.scale || [1, 1, 1]}
-      position={modelConfig?.position || [0, 0, 0]}
-      rotation={modelConfig?.rotation || [0, 0, 0]}
-    />
+    <>
+      {fabricType === 'debug_texture' ? (
+        // Show test box for debug texture
+        testBoxRef.current && (
+          <primitive
+            ref={meshRef}
+            object={testBoxRef.current}
+            scale={[1, 1, 1]}
+            position={[0, 0, 0]}
+            rotation={[0, 0, 0]}
+          />
+        )
+      ) : (
+        // Show chair model for all other fabric types
+        scene && (
+          <primitive
+            ref={meshRef}
+            object={scene}
+            scale={modelConfig?.scale || [1, 1, 1]}
+            position={modelConfig?.position || [0, 0, 0]}
+            rotation={modelConfig?.rotation || [0, 0, 0]}
+          />
+        )
+      )}
+    </>
   );
 }
 

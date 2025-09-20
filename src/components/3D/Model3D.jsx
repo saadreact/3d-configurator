@@ -636,8 +636,11 @@ function Model3D({
           materialData.material.color.set(newFabricColor);
           materialData.fabricColor = newFabricColor;
         }
-        // Update emissive color for stitching on standard materials
-        if (materialData.material.emissive && materialData.stitchColor !== newStitchColor) {
+        // Update emissive color for stitching on standard materials - only if they actually have stitching
+        if (materialData.material.emissive && 
+            materialData.material.emissiveMap && 
+            materialData.stitchColor !== undefined && 
+            materialData.stitchColor !== newStitchColor) {
           materialData.material.emissive.set(newStitchColor);
           materialData.stitchColor = newStitchColor;
         }

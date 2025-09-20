@@ -52,6 +52,7 @@ function CustomizationPanel({
     { name: 'right_arm_upper', displayName: 'Right Arm Upper' },
     { name: 'left_arm_lover', displayName: 'Left Arm Lower' },
     { name: 'right_arm_lower', displayName: 'Right Arm Lower' },
+    { name: 'bottom_cover', displayName: 'Bottom Cover' },
   ];
 
   return (

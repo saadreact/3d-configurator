@@ -469,9 +469,9 @@ function Model3D({
                 vec3 baseLeatherColor = fabricColor;
                 
                 // Generate procedural leather grain at multiple scales - ultra fine
-                float grain1 = leatherGrain(vUv, 400.0); // Ultra fine grain
-                float grain2 = leatherGrain(vUv, 300.0); // Very fine grain  
-                float grain3 = leatherGrain(vUv, 200.0); // Fine grain
+                float grain1 = leatherGrain(vUv, 800.0); // Ultra fine grain
+                float grain2 = leatherGrain(vUv, 600.0); // Very fine grain  
+                float grain3 = leatherGrain(vUv, 400.0); // Fine grain
                 
                 // Combine grains for realistic leather texture
                 float combinedGrain = grain1 * 0.6 + grain2 * 0.3 + grain3 * 0.1;

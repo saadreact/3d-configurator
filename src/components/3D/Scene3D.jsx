@@ -13,7 +13,7 @@ function LoadingFallback() {
   );
 }
 
-function Scene3D({ stitchColor, fabricColor, fabricType, meshCustomizations }) {
+function Scene3D({ stitchColor, fabricColor, fabricType, meshCustomizations, highlightedMesh }) {
   return (
     <div style={{ 
       width: '100vw', 
@@ -93,6 +93,7 @@ function Scene3D({ stitchColor, fabricColor, fabricType, meshCustomizations }) {
             fabricColor={fabricColor}
             fabricType={fabricType}
             meshCustomizations={meshCustomizations}
+            highlightedMesh={highlightedMesh}
           />
         </Suspense>
         

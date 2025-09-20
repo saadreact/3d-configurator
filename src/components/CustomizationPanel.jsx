@@ -10,7 +10,9 @@ function CustomizationPanel({
   meshCustomizations,
   onMeshCustomizationChange,
   showIndividualControls = false,
-  onToggleIndividualControls
+  onToggleIndividualControls,
+  onMeshHighlight,
+  onMeshUnhighlight
 }) {
   const stitchPresets = [
     { name: 'White', value: '#ffffff' },
@@ -327,6 +329,10 @@ function CustomizationPanel({
                       ...customization,
                       fabricColor: e.target.value
                     })}
+                    onFocus={() => onMeshHighlight && onMeshHighlight(part.name)}
+                    onBlur={() => onMeshUnhighlight && onMeshUnhighlight()}
+                    onMouseEnter={() => onMeshHighlight && onMeshHighlight(part.name)}
+                    onMouseLeave={() => onMeshUnhighlight && onMeshUnhighlight()}
                     style={{
                       width: '100%',
                       height: '30px',

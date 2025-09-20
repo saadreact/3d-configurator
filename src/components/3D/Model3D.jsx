@@ -9,7 +9,8 @@ function Model3D({
   stitchColor = '#ffffff',
   fabricColor = '#8B4513',
   fabricType = 'leather',
-  meshCustomizations = {} // Individual mesh customizations
+  meshCustomizations = {}, // Individual mesh customizations
+  highlightedMesh = null // Mesh name to highlight
 }) {
   const meshRef = useRef();
   const materialsRef = useRef(new Map()); // Track materials for updates
@@ -647,6 +648,66 @@ function Model3D({
       }
     });
   }, [fabricColor, stitchColor, fabricType, meshCustomizations]);
+
+  // Handle mesh highlighting
+  useEffect(() => {
+    console.log('🔦 Highlighting mesh:', highlightedMesh);
+    
+    if (highlightedMesh && materialsRef.current.has(highlightedMesh)) {
+      const materialData = materialsRef.current.get(highlightedMesh);
+      const material = materialData.material;
+      
+      console.log('🔦 Found material for highlighting:', {
+        meshName: highlightedMesh,
+        materialType: materialData.type,
+        hasEmissive: !!material.emissive,
+        isShaderMaterial: material.isShaderMaterial
+      });
+      
+      // Store original material if not already stored
+      if (!materialData.originalMaterial) {
+        materialData.originalMaterial = material;
+      }
+      
+      // Create a highlighting material
+      const highlightMaterial = new THREE.MeshStandardMaterial({
+        color: new THREE.Color(0x00ff00), // Bright green
+        emissive: new THREE.Color(0x004400), // Dark green emissive
+        emissiveIntensity: 0.3,
+        transparent: true,
+        opacity: 0.8
+      });
+      
+      // Find the mesh and apply highlight material
+      if (scene) {
+        scene.traverse((child) => {
+          if (child.isMesh && child.name === highlightedMesh) {
+            child.material = highlightMaterial;
+            console.log('🔦 Applied highlight material to:', highlightedMesh);
+          }
+        });
+      }
+    } else if (highlightedMesh) {
+      console.log('🔦 Mesh not found in materials:', highlightedMesh, 'Available meshes:', Array.from(materialsRef.current.keys()));
+    }
+    
+    // Cleanup function to restore original material
+    return () => {
+      if (highlightedMesh && materialsRef.current.has(highlightedMesh)) {
+        const materialData = materialsRef.current.get(highlightedMesh);
+        
+        // Restore original material if it was stored
+        if (materialData.originalMaterial && scene) {
+          scene.traverse((child) => {
+            if (child.isMesh && child.name === highlightedMesh) {
+              child.material = materialData.originalMaterial;
+              console.log('🔦 Restored original material for:', highlightedMesh);
+            }
+          });
+        }
+      }
+    };
+  }, [highlightedMesh]);
 
   // Removed automatic rotation - model is now static
   // You can control rotation manually with OrbitControls

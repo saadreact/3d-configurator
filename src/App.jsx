@@ -9,12 +9,21 @@ function App() {
   const [fabricType, setFabricType] = useState('leather');
   const [meshCustomizations, setMeshCustomizations] = useState({});
   const [showIndividualControls, setShowIndividualControls] = useState(false);
+  const [highlightedMesh, setHighlightedMesh] = useState(null);
 
   const handleMeshCustomizationChange = (meshName, customization) => {
     setMeshCustomizations(prev => ({
       ...prev,
       [meshName]: customization
     }));
+  };
+
+  const handleMeshHighlight = (meshName) => {
+    setHighlightedMesh(meshName);
+  };
+
+  const handleMeshUnhighlight = () => {
+    setHighlightedMesh(null);
   };
 
   return (
@@ -24,6 +33,7 @@ function App() {
         fabricColor={fabricColor}
         fabricType={fabricType}
         meshCustomizations={meshCustomizations}
+        highlightedMesh={highlightedMesh}
       />
       <CustomizationPanel 
         stitchColor={stitchColor} 
@@ -36,6 +46,8 @@ function App() {
         onMeshCustomizationChange={handleMeshCustomizationChange}
         showIndividualControls={showIndividualControls}
         onToggleIndividualControls={() => setShowIndividualControls(!showIndividualControls)}
+        onMeshHighlight={handleMeshHighlight}
+        onMeshUnhighlight={handleMeshUnhighlight}
       />
     </div>
   )

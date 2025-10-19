@@ -117,18 +117,15 @@ function CustomizationPanel({
 
   return (
     <div style={{
-      position: 'absolute',
-      top: '20px',
-      left: '20px',
-      background: 'rgba(255, 255, 255, 0.95)',
+      width: '100%',
+      height: '100vh',
+      background: '#ffffff',
       padding: '20px',
-      borderRadius: '12px',
-      boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
-      minWidth: '420px',
-      maxHeight: '90vh',
+      boxSizing: 'border-box',
       overflowY: 'auto',
       fontFamily: 'Arial, sans-serif',
-      backdropFilter: 'blur(10px)'
+      borderRight: '2px solid #ccc',
+      boxShadow: '2px 0 5px rgba(0,0,0,0.1)'
     }}>
       <h2 style={{ 
         margin: '0 0 20px 0', 

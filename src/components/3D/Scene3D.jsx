@@ -16,12 +16,10 @@ function LoadingFallback() {
 function Scene3D({ modelId, stitchColor, fabricColor, fabricType, meshCustomizations, highlightedMesh }) {
   return (
     <div style={{ 
-      width: '100vw', 
-      height: '100vh', 
+      width: '100%', 
+      height: '100%', 
       background: '#ffffff',
-      position: 'fixed',
-      top: 0,
-      left: 0,
+      position: 'relative',
       margin: 0,
       padding: 0
     }}>

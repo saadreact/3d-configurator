@@ -29,30 +29,34 @@ function App() {
 
   return (
     <div className="App">
-      <Scene3D 
-        modelId={modelId}
-        stitchColor={stitchColor} 
-        fabricColor={fabricColor}
-        fabricType={fabricType}
-        meshCustomizations={meshCustomizations}
-        highlightedMesh={highlightedMesh}
-      />
-      <CustomizationPanel 
-        modelId={modelId}
-        onModelIdChange={setModelId}
-        stitchColor={stitchColor} 
-        onStitchColorChange={setStitchColor}
-        fabricColor={fabricColor}
-        onFabricColorChange={setFabricColor}
-        fabricType={fabricType}
-        onFabricTypeChange={setFabricType}
-        meshCustomizations={meshCustomizations}
-        onMeshCustomizationChange={handleMeshCustomizationChange}
-        showIndividualControls={showIndividualControls}
-        onToggleIndividualControls={() => setShowIndividualControls(!showIndividualControls)}
-        onMeshHighlight={handleMeshHighlight}
-        onMeshUnhighlight={handleMeshUnhighlight}
-      />
+      <div className="customization-panel">
+        <CustomizationPanel 
+          modelId={modelId}
+          onModelIdChange={setModelId}
+          stitchColor={stitchColor} 
+          onStitchColorChange={setStitchColor}
+          fabricColor={fabricColor}
+          onFabricColorChange={setFabricColor}
+          fabricType={fabricType}
+          onFabricTypeChange={setFabricType}
+          meshCustomizations={meshCustomizations}
+          onMeshCustomizationChange={handleMeshCustomizationChange}
+          showIndividualControls={showIndividualControls}
+          onToggleIndividualControls={() => setShowIndividualControls(!showIndividualControls)}
+          onMeshHighlight={handleMeshHighlight}
+          onMeshUnhighlight={handleMeshUnhighlight}
+        />
+      </div>
+      <div className="scene-container">
+        <Scene3D 
+          modelId={modelId}
+          stitchColor={stitchColor} 
+          fabricColor={fabricColor}
+          fabricType={fabricType}
+          meshCustomizations={meshCustomizations}
+          highlightedMesh={highlightedMesh}
+        />
+      </div>
     </div>
   )
 }

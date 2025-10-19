@@ -29,12 +29,18 @@ function CustomizationPanel({
   }));
   
   const fabricTypeOptions = [
+    // Original fabric types
     { id: 'leather', name: 'Premium Leather', icon: 'L', description: 'Luxury leather with natural texture' },
     { id: 'cloth', name: 'Fabric Cloth', icon: 'F', description: 'Soft woven fabric material' },
     { id: 'suede', name: 'Suede Material', icon: 'S', description: 'Soft brushed suede finish' },
     { id: 'vinyl', name: 'Synthetic Vinyl', icon: 'V', description: 'Durable synthetic material' },
     { id: 'mesh', name: 'Breathable Mesh', icon: 'M', description: 'Ventilated mesh fabric' },
     { id: 'carbon', name: 'Carbon Fiber', icon: 'C', description: 'High-tech carbon fiber weave' },
+    // New commercial fabric types
+    { id: 'miami-vinyl', name: 'Miami Vinyl\'s', icon: 'MV', description: 'Premium marine-grade vinyl' },
+    { id: 'ultraleather', name: 'Ultraleather', icon: 'UL', description: 'High-performance synthetic leather' },
+    { id: 'brisa-distressed', name: 'Brisa Distressed', icon: 'BD', description: 'Weathered distressed leather look' },
+    { id: 'carroll-leather', name: 'Carroll Leather', icon: 'CL', description: 'Authentic premium leather collections' },
   ];
   
   const meshParts = [

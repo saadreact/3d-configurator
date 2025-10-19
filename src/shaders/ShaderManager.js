@@ -4,6 +4,10 @@ import { createSuedeMaterial, updateSuedeUniforms } from './SuedeMaterial';
 import { createVinylMaterial, updateVinylUniforms } from './VinylMaterial';
 import { createMeshMaterial, updateMeshUniforms } from './MeshMaterial';
 import { createCarbonFiberMaterial, updateCarbonFiberUniforms } from './CarbonFiberMaterial';
+import { createMiamiVinylMaterial, updateMiamiVinylUniforms } from './MiamiVinylMaterial';
+import { createUltraleatherMaterial, updateUltraleatherUniforms } from './UltraleatherMaterial';
+import { createBrisaDistressedMaterial, updateBrisaDistressedUniforms } from './BrisaDistressedMaterial';
+import { createCarrollLeatherMaterial, updateCarrollLeatherUniforms } from './CarrollLeatherMaterial';
 
 /**
  * Central shader manager for all fabric types
@@ -46,6 +50,30 @@ export class ShaderManager {
       hasStitching: true, // Now supports stitching (binding threads)
       createMaterial: createCarbonFiberMaterial,
       updateUniforms: updateCarbonFiberUniforms
+    },
+    'miami-vinyl': {
+      name: 'Miami Vinyl\'s',
+      hasStitching: true,
+      createMaterial: createMiamiVinylMaterial,
+      updateUniforms: updateMiamiVinylUniforms
+    },
+    ultraleather: {
+      name: 'Ultraleather',
+      hasStitching: true,
+      createMaterial: createUltraleatherMaterial,
+      updateUniforms: updateUltraleatherUniforms
+    },
+    'brisa-distressed': {
+      name: 'Brisa Distressed',
+      hasStitching: true,
+      createMaterial: createBrisaDistressedMaterial,
+      updateUniforms: updateBrisaDistressedUniforms
+    },
+    'carroll-leather': {
+      name: 'Carroll Leather',
+      hasStitching: true,
+      createMaterial: createCarrollLeatherMaterial,
+      updateUniforms: updateCarrollLeatherUniforms
     }
   };
 

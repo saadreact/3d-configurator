@@ -7,11 +7,25 @@ const ColorPalettePicker = ({
   isOpen, 
   onToggle,
   title = "Select Color",
-  onOutsideClick // New prop to handle when another palette opens
+  onOutsideClick, // New prop to handle when another palette opens
+  openDirection = 'auto' // New prop to control opening direction
 }) => {
   const [activeCategory, setActiveCategory] = useState('all');
+  const [shouldOpenLeft, setShouldOpenLeft] = useState(false);
   const paletteRef = useRef(null);
   
+  // Detect if palette should open to the left based on position
+  useEffect(() => {
+    if (isOpen && paletteRef.current && openDirection === 'auto') {
+      const rect = paletteRef.current.getBoundingClientRect();
+      const paletteWidth = 320;
+      const viewportWidth = window.innerWidth;
+      
+      // If opening to the right would go beyond viewport, open to the left
+      setShouldOpenLeft(rect.left + paletteWidth > viewportWidth);
+    }
+  }, [isOpen, openDirection]);
+
   // Handle outside clicks - only close when clicking outside ALL palettes
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -113,16 +127,17 @@ const ColorPalettePicker = ({
 
       {/* Color Palette Dropdown */}
       <div style={{
-        position: 'absolute',
-        top: '40px',
-        left: '0',
+        position: 'fixed',
+        top: '50%',
+        left: '15%',
+        transform: 'translate(-50%, -50%)',
         width: '320px',
         maxHeight: '400px',
         backgroundColor: '#ffffff',
         border: '2px solid #007bff',
         borderRadius: '8px',
         boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
-        zIndex: 1000,
+        zIndex: 9999,
         padding: '12px',
         overflowY: 'auto'
       }}>

@@ -11,6 +11,7 @@
   width: 30%;
   height: 100vh;
   overflow-y: auto;
+  overflow-x: visible;
   flex-shrink: 0;
   background-color: #f8f9fa;
   border-right: 2px solid #dee2e6;

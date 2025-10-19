@@ -123,6 +123,7 @@ function CustomizationPanel({
       padding: '20px',
       boxSizing: 'border-box',
       overflowY: 'auto',
+      overflowX: 'visible',
       fontFamily: 'Arial, sans-serif',
       borderRight: '2px solid #ccc',
       boxShadow: '2px 0 5px rgba(0,0,0,0.1)'
@@ -413,8 +414,9 @@ function CustomizationPanel({
           </h3>
           
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px' }}>
-            {meshParts.map(part => {
+            {meshParts.map((part, index) => {
               const customization = meshCustomizations[part.name] || {};
+              const isRightColumn = index % 2 === 1; // Determine if this is in the right column
               return (
                 <div key={part.name} style={{
                   padding: '10px',

@@ -186,14 +186,20 @@ const ColorPalettePicker = ({
         <div style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(6, 1fr)',
-          gap: '6px',
+          gap: '4px',
           maxHeight: '250px',
           overflowY: 'auto'
         }}>
-          {displayColors.map((color, index) => (
+          {displayColors.map((color, index) => {
+            const colorId = `${color.name}-${color.hex}`;
+            const isSelected = currentColor === color.hex;
+            
+            return (
             <button
-              key={`${color.name}-${index}`}
-              onClick={() => {
+              key={colorId}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
                 onColorChange(color.hex);
                 onToggle();
               }}
@@ -201,7 +207,7 @@ const ColorPalettePicker = ({
                 width: '40px',
                 height: '40px',
                 backgroundColor: color.hex,
-                border: currentColor === color.hex ? '3px solid #007bff' : '2px solid #ddd',
+                border: isSelected ? '3px solid #007bff' : '2px solid #ddd',
                 borderRadius: '6px',
                 cursor: 'pointer',
                 display: 'flex',
@@ -212,15 +218,17 @@ const ColorPalettePicker = ({
               }}
               title={color.name}
               onMouseEnter={(e) => {
-                e.target.style.transform = 'scale(1.1)';
+                e.stopPropagation();
+                e.target.style.boxShadow = '0 0 0 2px #007bff';
                 e.target.style.zIndex = '10';
               }}
               onMouseLeave={(e) => {
-                e.target.style.transform = 'scale(1)';
+                e.stopPropagation();
+                e.target.style.boxShadow = 'none';
                 e.target.style.zIndex = '1';
               }}
             >
-              {currentColor === color.hex && (
+              {isSelected && (
                 <span style={{
                   color: getTextColor(color.hex),
                   fontSize: '16px',
@@ -230,7 +238,8 @@ const ColorPalettePicker = ({
                 </span>
               )}
             </button>
-          ))}
+            );
+          })}
         </div>
 
         {/* Close Button */}

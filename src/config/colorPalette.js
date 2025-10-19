@@ -18,39 +18,39 @@ export const COLOR_PALETTE = {
   // Grays & Silvers
   grays: [
     { name: 'Silver Pearl', hex: '#C0C0C0' },
-    { name: 'Lone Star Silver', hex: '#C0C0C0' },
+    { name: 'Lone Star Silver', hex: '#B8B8B8' },
     { name: 'Fog', hex: '#D3D3D3' },
-    { name: 'Dove', hex: '#D3D3D3' },
+    { name: 'Dove', hex: '#DCDCDC' },
     { name: 'Pebble Beach', hex: '#A9A9A9' },
-    { name: 'Pumice', hex: '#A9A9A9' },
+    { name: 'Pumice', hex: '#A0A0A0' },
     { name: 'Elephant', hex: '#696969' },
-    { name: 'Guiltless Gray', hex: '#696969' },
+    { name: 'Guiltless Gray', hex: '#707070' },
     { name: 'Discovery Grey', hex: '#808080' }
   ],
 
   // Blacks & Charcoals
   blacks: [
     { name: 'Black', hex: '#000000' },
-    { name: 'Lonestar Black', hex: '#000000' },
+    { name: 'Lonestar Black', hex: '#0A0A0A' },
     { name: 'Raven Wing', hex: '#1C1C1C' },
-    { name: 'Hurricane Black', hex: '#1C1C1C' },
+    { name: 'Hurricane Black', hex: '#1A1A1A' },
     { name: 'Alaskan Night', hex: '#0F0F0F' },
     { name: 'Pearl Black', hex: '#2C2C2C' },
     { name: 'Charcoal', hex: '#36454F' },
-    { name: 'Caprone Charcoal', hex: '#36454F' },
+    { name: 'Caprone Charcoal', hex: '#404040' },
     { name: 'Ink', hex: '#2F4F4F' },
-    { name: 'Dark Sky', hex: '#2F4F4F' },
+    { name: 'Dark Sky', hex: '#2B4A4A' },
     { name: 'Iron', hex: '#4C4C4C' }
   ],
 
   // Browns & Tans
   browns: [
     { name: 'Fudge', hex: '#8B4513' },
-    { name: 'Brown Sugar', hex: '#8B4513' },
-    { name: 'Bison', hex: '#8B4513' },
+    { name: 'Brown Sugar', hex: '#9A4F1A' },
+    { name: 'Bison', hex: '#7A3E0F' },
     { name: 'Hide', hex: '#A0522D' },
-    { name: 'Waylan', hex: '#A0522D' },
-    { name: 'Pure Cognac', hex: '#A0522D' },
+    { name: 'Waylan', hex: '#B55A35' },
+    { name: 'Pure Cognac', hex: '#954A25' },
     { name: 'Steerhide', hex: '#654321' },
     { name: 'Taupe', hex: '#483C32' },
     { name: 'Pelt', hex: '#8B7355' },
@@ -63,7 +63,7 @@ export const COLOR_PALETTE = {
     { name: 'Tawny', hex: '#CD853F' },
     { name: 'Maple', hex: '#D2691E' },
     { name: 'Stargo Maple', hex: '#CD853F' },
-    { name: 'Cappuccino', hex: '#D2691E' }
+    { name: 'Cappuccino', hex: '#CC6600' }
   ],
 
   // Reds & Pinks
@@ -83,11 +83,11 @@ export const COLOR_PALETTE = {
   blues: [
     { name: 'Marine Blue', hex: '#000080' },
     { name: 'Nautical Blue', hex: '#191970' },
-    { name: 'Admiral', hex: '#191970' },
-    { name: 'Deep Blue', hex: '#191970' },
+    { name: 'Admiral', hex: '#1E1E7A' },
+    { name: 'Deep Blue', hex: '#0F0F8A' },
     { name: 'Cayman Blue', hex: '#4682B4' },
     { name: 'Ocean Storm', hex: '#2E4A6B' },
-    { name: 'Bayou', hex: '#2E4A6B' },
+    { name: 'Bayou', hex: '#2A4560' },
     { name: 'Island Sky', hex: '#87CEEB' },
     { name: 'Polar Breeze', hex: '#B0E0E6' },
     { name: 'Blue Turquoise', hex: '#00CED1' },
@@ -99,7 +99,7 @@ export const COLOR_PALETTE = {
   teals: [
     { name: 'Teal Waters', hex: '#008080' },
     { name: 'Gulf Stream', hex: '#008B8B' },
-    { name: 'Lagoon', hex: '#008B8B' },
+    { name: 'Lagoon', hex: '#007F7F' },
     { name: 'Cancun', hex: '#20B2AA' },
     { name: 'Palm Green', hex: '#228B22' },
     { name: 'Emerald Isle', hex: '#50C878' },
@@ -110,7 +110,7 @@ export const COLOR_PALETTE = {
   purples: [
     { name: 'Majestic Purple', hex: '#8A2BE2' },
     { name: 'Asian Plum', hex: '#8E4585' },
-    { name: 'Plum', hex: '#8E4585' }
+    { name: 'Plum', hex: '#9A4A95' }
   ],
 
   // Yellows & Golds

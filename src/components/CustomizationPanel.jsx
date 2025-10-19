@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { AVAILABLE_MODELS, CUSTOMIZATION_OPTIONS } from '../config/assets';
+import { COLOR_PALETTE } from '../config/colorPalette';
 import ColorPalettePicker from './ColorPalettePicker';
 
 function CustomizationPanel({ 
@@ -64,6 +65,15 @@ function CustomizationPanel({
         [meshName]: false
       }));
     }
+  };
+  
+  // Get text color based on background
+  const getTextColor = (hexColor) => {
+    const r = parseInt(hexColor.slice(1, 3), 16);
+    const g = parseInt(hexColor.slice(3, 5), 16);
+    const b = parseInt(hexColor.slice(5, 7), 16);
+    const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+    return brightness > 128 ? '#000000' : '#FFFFFF';
   };
   
   // Use centralized options from assets.js
@@ -151,9 +161,9 @@ function CustomizationPanel({
               onClick={() => onModelIdChange(model.id)}
               style={{
                 padding: '12px 8px',
-                border: modelId === model.id ? '2px solid #007bff' : '1px solid #ddd',
+                border: modelId === model.id ? '2px solid #007bff' : '5px solid #ddd',
                 borderRadius: '6px',
-                background: modelId === model.id ? '#f0f8ff' : '#ffffff',
+                background: modelId === model.id ? '#292f2fff' : '#292f2fff',
                 cursor: 'pointer',
                 textAlign: 'center',
                 transition: 'all 0.2s',
@@ -240,18 +250,62 @@ function CustomizationPanel({
           Fabric Color
         </h3>
         
-        {/* Fabric Color Palette Picker */}
+        {/* Fabric Color Palette - Always Visible */}
         <div style={{ marginBottom: '12px' }}>
-          <label style={{ display: 'block', marginBottom: '5px', fontSize: '13px', color: '#666' }}>
-            Select Color:
-          </label>
-          <ColorPalettePicker
-            currentColor={fabricColor}
-            onColorChange={onFabricColorChange}
-            isOpen={showFabricPalette}
-            onToggle={toggleFabricPalette}
-            title="Fabric Colors"
-          />
+          <div style={{
+            width: '100%',
+            backgroundColor: '#ffffff',
+            border: '1px solid #ddd',
+            borderRadius: '8px',
+            padding: '12px'
+          }}>
+            {/* Color Grid */}
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(6, 1fr)',
+              gap: '4px',
+              maxHeight: '150px',
+              overflowY: 'auto'
+            }}>
+              {Object.values(COLOR_PALETTE).flat().map((color, index) => {
+                const colorId = `${color.name}-${color.hex}`;
+                const isSelected = fabricColor === color.hex;
+                
+                return (
+                <button
+                  key={`fabric-${colorId}`}
+                  onClick={() => onFabricColorChange(color.hex)}
+                  style={{
+                    width: '35px',
+                    height: '35px',
+                    backgroundColor: color.hex,
+                    border: isSelected ? '3px solid #007bff' : '1px solid #ddd',
+                    borderRadius: '4px',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s'
+                  }}
+                  title={color.name}
+                  onMouseEnter={(e) => {
+                    e.target.style.boxShadow = '0 0 0 2px #007bff';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.target.style.boxShadow = 'none';
+                  }}
+                >
+                  {isSelected && (
+                    <span style={{
+                      color: getTextColor(color.hex),
+                      fontSize: '14px',
+                      fontWeight: 'bold'
+                    }}>
+                      ✓
+                    </span>
+                  )}
+                </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
       </div>
@@ -269,18 +323,62 @@ function CustomizationPanel({
           Stitching Color
         </h3>
         
-        {/* Stitch Color Palette Picker */}
+        {/* Stitch Color Palette - Always Visible */}
         <div style={{ marginBottom: '12px' }}>
-          <label style={{ display: 'block', marginBottom: '5px', fontSize: '13px', color: '#666' }}>
-            Select Color:
-          </label>
-          <ColorPalettePicker
-            currentColor={stitchColor}
-            onColorChange={onStitchColorChange}
-            isOpen={showStitchPalette}
-            onToggle={toggleStitchPalette}
-            title="Stitch Colors"
-          />
+          <div style={{
+            width: '100%',
+            backgroundColor: '#ffffff',
+            border: '1px solid #ddd',
+            borderRadius: '8px',
+            padding: '12px'
+          }}>
+            {/* Color Grid */}
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(6, 1fr)',
+              gap: '4px',
+              maxHeight: '150px',
+              overflowY: 'auto'
+            }}>
+              {Object.values(COLOR_PALETTE).flat().map((color, index) => {
+                const colorId = `${color.name}-${color.hex}`;
+                const isSelected = stitchColor === color.hex;
+                
+                return (
+                <button
+                  key={`stitch-${colorId}`}
+                  onClick={() => onStitchColorChange(color.hex)}
+                  style={{
+                    width: '35px',
+                    height: '35px',
+                    backgroundColor: color.hex,
+                    border: isSelected ? '3px solid #007bff' : '1px solid #ddd',
+                    borderRadius: '4px',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s'
+                  }}
+                  title={color.name}
+                  onMouseEnter={(e) => {
+                    e.target.style.boxShadow = '0 0 0 2px #007bff';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.target.style.boxShadow = 'none';
+                  }}
+                >
+                  {isSelected && (
+                    <span style={{
+                      color: getTextColor(color.hex),
+                      fontSize: '14px',
+                      fontWeight: 'bold'
+                    }}>
+                      ✓
+                    </span>
+                  )}
+                </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
       </div>

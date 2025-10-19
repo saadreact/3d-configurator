@@ -6,7 +6,7 @@ import './App.css'
 function App() {
   const [modelId, setModelId] = useState('1'); // New state for model selection
   const [stitchColor, setStitchColor] = useState('#ffffff');
-  const [fabricColor, setFabricColor] = useState('#8B4513');
+  const [fabricColor, setFabricColor] = useState('#ffffff');
   const [fabricType, setFabricType] = useState('leather');
   const [meshCustomizations, setMeshCustomizations] = useState({});
   const [showIndividualControls, setShowIndividualControls] = useState(false);

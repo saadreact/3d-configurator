@@ -1,9 +1,16 @@
+
+
 import * as THREE from 'three';
 
 /**
- * Creates a vinyl material with glossy synthetic appearance and stitching
+ * Creates a Carroll Leather material - authentic, premium leather with natural characteristics
  */
 export const createVinylMaterial = (fabricColor, stitchColor, textures) => {
+  // ✅ Load fine-grain procedural bump texture for extra realism
+  const leatherGrainTexture = new THREE.TextureLoader().load('/assets/fabrics/CarrollLeather.png');
+  leatherGrainTexture.wrapS = leatherGrainTexture.wrapT = THREE.RepeatWrapping;
+  leatherGrainTexture.anisotropy = 8;
+
   const vertexShader = `
     varying vec2 vUv;
     varying vec3 vNormal;
@@ -19,70 +26,105 @@ export const createVinylMaterial = (fabricColor, stitchColor, textures) => {
   `;
   
   const fragmentShader = `
-    uniform sampler2D normalMap;
-    uniform sampler2D roughnessMap;
     uniform sampler2D aoMap;
+    uniform sampler2D diamondNormalMap;
     uniform sampler2D stitchMap;
+    uniform sampler2D grainMap; // ✅ New fine-grain bump map
     uniform vec3 fabricColor;
     uniform vec3 stitchColor;
     varying vec2 vUv;
     varying vec3 vNormal;
     varying vec3 vWorldPosition;
     
-    // Procedural vinyl texture - subtle embossed pattern
-    float vinylPattern(vec2 uv, float scale) {
-      vec2 grid = uv * scale;
-      vec2 gridId = floor(grid);
-      vec2 gridUv = fract(grid);
+    // Realistic natural leather texture - no grid patterns
+    float naturalLeatherGrain(vec2 uv) {
+      // Use continuous noise instead of grid-based patterns
+      vec2 p = uv * 100.0; // Scale for leather grain detail
       
-      // Create subtle embossed pattern
-      float pattern = sin(gridUv.x * 3.14159 * 8.0) * sin(gridUv.y * 3.14159 * 8.0);
-      pattern = pattern * 0.5 + 0.5;
+      // Multi-octave noise for organic leather texture
+      float noise = 0.0;
+      float amplitude = 1.0;
+      float frequency = 1.0;
       
-      // Add random variation
-      float random = fract(sin(dot(gridId, vec2(12.9898, 78.233))) * 43758.5453);
-      pattern *= 0.9 + 0.2 * random;
+      for(int i = 0; i < 4; i++) {
+        // Organic noise using sine waves with different phases
+        float n1 = sin(p.x * frequency + sin(p.y * frequency * 1.3) * 0.5) * 0.5 + 0.5;
+        float n2 = sin(p.y * frequency * 1.1 + sin(p.x * frequency * 0.8) * 0.7) * 0.5 + 0.5;
+        float n3 = sin((p.x + p.y) * frequency * 0.7) * 0.5 + 0.5;
+        
+        // Combine and add to noise
+        noise += (n1 + n2 + n3) / 3.0 * amplitude;
+        
+        amplitude *= 0.5;
+        frequency *= 2.0;
+        p *= 1.3; // Slight rotation for each octave
+      }
       
-      return pattern;
+      // Normalize and add some sharpness for leather pebbles
+      noise = noise / 2.0; // Normalize
+      noise = pow(noise, 0.8); // Add some contrast
+      
+      return noise;
     }
     
     void main() {
-      // Base vinyl color
-      vec3 baseVinylColor = fabricColor;
+      // Base Carroll leather color
+      vec3 baseLeatherColor = fabricColor;
       
-      // Generate subtle vinyl texture pattern
-      float pattern1 = vinylPattern(vUv, 60.0);  // Fine pattern
-      float pattern2 = vinylPattern(vUv, 30.0);  // Medium pattern
+      // Generate organic leather texture - no repetitive patterns
+      float grain = naturalLeatherGrain(vUv);
+
+      // ✅ Blend in procedural grain texture for realistic bumpiness
+      vec3 grainSample = texture2D(grainMap, vUv * 30.0).rgb;
+      float fineGrain = dot(grainSample, vec3(0.333));
+      grain = mix(grain, fineGrain, 0.6); // blend strength controls realism
       
-      // Combine patterns for realistic vinyl texture
-      float combinedPattern = pattern1 * 0.7 + pattern2 * 0.3;
+      // Create natural leather variation
+      vec3 naturalLeather = baseLeatherColor * (0.8 + 0.2 * grain);
       
-      // Apply pattern to base color - very subtle
-      vec3 texturedVinyl = baseVinylColor * (0.95 + 0.05 * combinedPattern);
+      // Add subtle darker areas for depth (leather valleys)
+      float darkness = 1.0 - grain;
+      naturalLeather = mix(naturalLeather, baseLeatherColor * 0.7, darkness * 0.15);
       
-      // Vinyl lighting - glossy with strong specular
+      // Enhanced natural leather lighting - matches reference contrast
       vec3 normal = normalize(vNormal);
       vec3 lightDir = normalize(vec3(1.0, 1.0, 1.0));
       vec3 viewDir = normalize(cameraPosition - vWorldPosition);
       
+      // Natural leather lighting with organic grain variation
       float NdotL = max(dot(normal, lightDir), 0.0);
-      vec3 diffuse = texturedVinyl * NdotL * 0.7; // Moderate diffuse
-      vec3 ambient = texturedVinyl * 0.25; // Lower ambient for glossy look
+      float grainLighting = 0.85 + 0.15 * grain; // Subtle grain-based lighting
+      vec3 diffuse = naturalLeather * NdotL * grainLighting * 0.8;
       
-      // Strong specular for vinyl shine
+      // Warm ambient for natural leather feel
+      vec3 ambient = naturalLeather * 0.3;
+      
+      // Subtle specular that varies with grain
       vec3 reflectDir = reflect(-lightDir, normal);
-      float spec = pow(max(dot(viewDir, reflectDir), 0.0), 32.0); // High shininess
-      vec3 specular = vec3(0.8, 0.8, 0.9) * spec * 0.4; // Blue-tinted specular
+      float specPower = 16.0 + 8.0 * grain; // Grain affects shininess subtly
+      float spec = pow(max(dot(viewDir, reflectDir), 0.0), specPower);
+      vec3 specular = vec3(0.1, 0.08, 0.06) * spec * (0.5 + 0.3 * grain); // Warm leather specular
       
-      vec3 vinylBase = ambient + diffuse + specular;
+      vec3 leatherBase = ambient + diffuse + specular;
       
-      // Apply AO
+      // Apply AO with natural leather characteristics
       vec2 aoUV = vec2(vUv.x, 1.0 - vUv.y);
       vec4 aoSample = texture2D(aoMap, aoUV);
       float aoIntensity = aoSample.r;
-      vec3 afterAO = vinylBase * mix(0.5, 1.0, aoIntensity);
+      vec3 afterAO = leatherBase * mix(0.4, 1.0, aoIntensity);
       
-      // Apply stitching
+      // Apply Diamond Normal layer (natural leather patterns)
+      vec2 diamondUV = vec2(vUv.x, 1.0 - vUv.y);
+      vec4 diamondSample = texture2D(diamondNormalMap, diamondUV);
+      
+      // Detect leather pattern areas
+      float diamondLuminance = dot(diamondSample.rgb, vec3(0.299, 0.587, 0.114));
+      float diamondMask = 1.0 - step(0.85, diamondLuminance);
+      
+      // Blend natural leather pattern
+      vec3 afterDiamond = mix(afterAO, diamondSample.rgb * afterAO, diamondMask * 0.6);
+      
+      // Apply stitching - Carroll leather has traditional, high-quality stitching
       vec2 stitchUV = vec2(vUv.x, 1.0 - vUv.y);
       vec4 stitchSample = texture2D(stitchMap, stitchUV);
       
@@ -92,8 +134,8 @@ export const createVinylMaterial = (fabricColor, stitchColor, textures) => {
         stitchAlpha = step(0.1, stitchLuminance) * (1.0 - step(0.9, stitchLuminance));
       }
       
-      // Final result with stitching - stronger contrast for vinyl
-      vec3 finalResult = mix(afterAO, stitchColor, stitchAlpha * 0.9);
+      // Final result with premium stitching
+      vec3 finalResult = mix(afterDiamond, stitchColor, stitchAlpha * 0.85); // Quality stitching
       
       gl_FragColor = vec4(finalResult, 1.0);
     }
@@ -101,12 +143,12 @@ export const createVinylMaterial = (fabricColor, stitchColor, textures) => {
   
   return new THREE.ShaderMaterial({
     uniforms: {
-      normalMap: { value: textures.normal || null },
-      roughnessMap: { value: textures.roughness || null },
       aoMap: { value: textures.ao },
+      diamondNormalMap: { value: textures.diamondNormal },
       stitchMap: { value: textures.stitch },
       fabricColor: { value: new THREE.Color(fabricColor) },
-      stitchColor: { value: new THREE.Color(stitchColor) }
+      stitchColor: { value: new THREE.Color(stitchColor || '#ffffff') },
+      grainMap: { value: leatherGrainTexture } // ✅ Added uniform for fine-grain bump
     },
     vertexShader,
     fragmentShader,
@@ -115,7 +157,7 @@ export const createVinylMaterial = (fabricColor, stitchColor, textures) => {
 };
 
 /**
- * Updates vinyl material uniforms for dynamic color changes
+ * Updates Carroll Leather material uniforms for dynamic color changes
  */
 export const updateVinylUniforms = (material, fabricColor, stitchColor) => {
   if (material.uniforms) {

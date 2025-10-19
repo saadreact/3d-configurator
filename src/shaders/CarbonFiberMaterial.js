@@ -1,10 +1,16 @@
+
+
 import * as THREE from 'three';
 
 /**
- * Creates a custom shader material with carbon fiber weave pattern
- * Generates the characteristic crosshatch/checkerboard pattern of carbon fiber
+ * Creates a Carroll Leather material - authentic, premium leather with natural characteristics
  */
-export const createCarbonFiberMaterial = (baseColor, stitchColor, textures) => {
+export const createCarbonFiberMaterial = (fabricColor, stitchColor, textures) => {
+  // ✅ Load fine-grain procedural bump texture for extra realism
+  const leatherGrainTexture = new THREE.TextureLoader().load('/assets/fabrics/CarrollLeather.png');
+  leatherGrainTexture.wrapS = leatherGrainTexture.wrapT = THREE.RepeatWrapping;
+  leatherGrainTexture.anisotropy = 8;
+
   const vertexShader = `
     varying vec2 vUv;
     varying vec3 vNormal;
@@ -18,79 +24,107 @@ export const createCarbonFiberMaterial = (baseColor, stitchColor, textures) => {
       gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
     }
   `;
-
+  
   const fragmentShader = `
-    uniform vec3 baseColor;
-    uniform vec3 stitchColor;
+    uniform sampler2D aoMap;
+    uniform sampler2D diamondNormalMap;
     uniform sampler2D stitchMap;
-    uniform float weaveScale;
-    uniform float weaveContrast;
-    uniform float glossiness;
-    
+    uniform sampler2D grainMap; // ✅ New fine-grain bump map
+    uniform vec3 fabricColor;
+    uniform vec3 stitchColor;
     varying vec2 vUv;
     varying vec3 vNormal;
     varying vec3 vWorldPosition;
     
-    // Carbon fiber weave pattern
-    float carbonWeave(vec2 uv, float scale) {
-      vec2 scaledUV = uv * scale;
+    // Realistic natural leather texture - no grid patterns
+    float naturalLeatherGrain(vec2 uv) {
+      // Use continuous noise instead of grid-based patterns
+      vec2 p = uv * 100.0; // Scale for leather grain detail
       
-      // Create the basic weave grid
-      vec2 grid = fract(scaledUV);
-      vec2 gridID = floor(scaledUV);
+      // Multi-octave noise for organic leather texture
+      float noise = 0.0;
+      float amplitude = 1.0;
+      float frequency = 1.0;
       
-      // Alternate the weave direction every other cell
-      float checker = mod(gridID.x + gridID.y, 2.0);
+      for(int i = 0; i < 4; i++) {
+        // Organic noise using sine waves with different phases
+        float n1 = sin(p.x * frequency + sin(p.y * frequency * 1.3) * 0.5) * 0.5 + 0.5;
+        float n2 = sin(p.y * frequency * 1.1 + sin(p.x * frequency * 0.8) * 0.7) * 0.5 + 0.5;
+        float n3 = sin((p.x + p.y) * frequency * 0.7) * 0.5 + 0.5;
+        
+        // Combine and add to noise
+        noise += (n1 + n2 + n3) / 3.0 * amplitude;
+        
+        amplitude *= 0.5;
+        frequency *= 2.0;
+        p *= 1.3; // Slight rotation for each octave
+      }
       
-      // Create fiber strands in each direction
-      float horizontal = smoothstep(0.1, 0.9, grid.y) * smoothstep(0.9, 0.1, grid.y);
-      float vertical = smoothstep(0.1, 0.9, grid.x) * smoothstep(0.9, 0.1, grid.x);
+      // Normalize and add some sharpness for leather pebbles
+      noise = noise / 2.0; // Normalize
+      noise = pow(noise, 0.8); // Add some contrast
       
-      // Alternate which direction is on top
-      float weave = mix(horizontal, vertical, checker);
-      
-      // Add some fiber texture within each strand
-      vec2 fiberUV = grid * 20.0;
-      float fiberNoise = sin(fiberUV.x) * sin(fiberUV.y) * 0.1;
-      weave += fiberNoise;
-      
-      return weave;
+      return noise;
     }
     
     void main() {
-      // Use world position instead of UV coordinates for pattern
-      // This works even with poor UV mapping
-      vec3 worldPos = vWorldPosition;
+      // Base Carroll leather color
+      vec3 baseLeatherColor = fabricColor;
       
-      // Scale the world position to create pattern
-      vec2 patternUV = worldPos.xy * 50.0; // Adjust scale as needed
+      // Generate organic leather texture - no repetitive patterns
+      float grain = naturalLeatherGrain(vUv);
+
+      // ✅ Blend in procedural grain texture for realistic bumpiness
+      vec3 grainSample = texture2D(grainMap, vUv * 30.0).rgb;
+      float fineGrain = dot(grainSample, vec3(0.333));
+      grain = mix(grain, fineGrain, 0.6); // blend strength controls realism
       
-      // Simple carbon fiber weave using world coordinates
-      vec2 grid = fract(patternUV);
-      vec2 gridID = floor(patternUV);
+      // Create natural leather variation
+      vec3 naturalLeather = baseLeatherColor * (0.8 + 0.2 * grain);
       
-      // Create checkerboard for alternating weave
-      float checker = mod(gridID.x + gridID.y, 2.0);
+      // Add subtle darker areas for depth (leather valleys)
+      float darkness = 1.0 - grain;
+      naturalLeather = mix(naturalLeather, baseLeatherColor * 0.7, darkness * 0.15);
       
-      // Create fiber strands
-      float horizontal = smoothstep(0.2, 0.8, grid.y) * smoothstep(0.8, 0.2, grid.y);
-      float vertical = smoothstep(0.2, 0.8, grid.x) * smoothstep(0.8, 0.2, grid.x);
-      
-      // Alternate weave direction
-      float weave = mix(horizontal, vertical, checker);
-      
-      // Create carbon fiber colors
-      vec3 darkFiber = baseColor * 0.2;  // Very dark
-      vec3 lightFiber = baseColor * 0.7;  // Lighter
-      
-      vec3 finalColor = mix(darkFiber, lightFiber, weave);
-      
-      // Add carbon fiber gloss
+      // Enhanced natural leather lighting - matches reference contrast
+      vec3 normal = normalize(vNormal);
+      vec3 lightDir = normalize(vec3(1.0, 1.0, 1.0));
       vec3 viewDir = normalize(cameraPosition - vWorldPosition);
-      float fresnel = pow(1.0 - max(dot(viewDir, normalize(vNormal)), 0.0), 2.0);
-      finalColor += vec3(0.1, 0.15, 0.2) * fresnel * glossiness;
       
-      // Apply stitching (binding threads for carbon fiber)
+      // Natural leather lighting with organic grain variation
+      float NdotL = max(dot(normal, lightDir), 0.0);
+      float grainLighting = 0.85 + 0.15 * grain; // Subtle grain-based lighting
+      vec3 diffuse = naturalLeather * NdotL * grainLighting * 0.8;
+      
+      // Warm ambient for natural leather feel
+      vec3 ambient = naturalLeather * 0.3;
+      
+      // Subtle specular that varies with grain
+      vec3 reflectDir = reflect(-lightDir, normal);
+      float specPower = 16.0 + 8.0 * grain; // Grain affects shininess subtly
+      float spec = pow(max(dot(viewDir, reflectDir), 0.0), specPower);
+      vec3 specular = vec3(0.1, 0.08, 0.06) * spec * (0.5 + 0.3 * grain); // Warm leather specular
+      
+      vec3 leatherBase = ambient + diffuse + specular;
+      
+      // Apply AO with natural leather characteristics
+      vec2 aoUV = vec2(vUv.x, 1.0 - vUv.y);
+      vec4 aoSample = texture2D(aoMap, aoUV);
+      float aoIntensity = aoSample.r;
+      vec3 afterAO = leatherBase * mix(0.4, 1.0, aoIntensity);
+      
+      // Apply Diamond Normal layer (natural leather patterns)
+      vec2 diamondUV = vec2(vUv.x, 1.0 - vUv.y);
+      vec4 diamondSample = texture2D(diamondNormalMap, diamondUV);
+      
+      // Detect leather pattern areas
+      float diamondLuminance = dot(diamondSample.rgb, vec3(0.299, 0.587, 0.114));
+      float diamondMask = 1.0 - step(0.85, diamondLuminance);
+      
+      // Blend natural leather pattern
+      vec3 afterDiamond = mix(afterAO, diamondSample.rgb * afterAO, diamondMask * 0.6);
+      
+      // Apply stitching - Carroll leather has traditional, high-quality stitching
       vec2 stitchUV = vec2(vUv.x, 1.0 - vUv.y);
       vec4 stitchSample = texture2D(stitchMap, stitchUV);
       
@@ -100,35 +134,35 @@ export const createCarbonFiberMaterial = (baseColor, stitchColor, textures) => {
         stitchAlpha = step(0.1, stitchLuminance) * (1.0 - step(0.9, stitchLuminance));
       }
       
-      // Final result with stitching (binding threads)
-      vec3 finalResult = mix(finalColor, stitchColor, stitchAlpha * 0.8); // Strong for carbon
+      // Final result with premium stitching
+      vec3 finalResult = mix(afterDiamond, stitchColor, stitchAlpha * 0.85); // Quality stitching
       
       gl_FragColor = vec4(finalResult, 1.0);
     }
   `;
-
+  
   return new THREE.ShaderMaterial({
     uniforms: {
-      baseColor: { value: new THREE.Color(baseColor) },
+      aoMap: { value: textures.ao },
+      diamondNormalMap: { value: textures.diamondNormal },
+      stitchMap: { value: textures.stitch },
+      fabricColor: { value: new THREE.Color(fabricColor) },
       stitchColor: { value: new THREE.Color(stitchColor || '#ffffff') },
-      stitchMap: { value: textures?.stitch || null },
-      weaveScale: { value: 15.0 }, // Pattern density
-      weaveContrast: { value: 0.6 }, // How visible the weave is
-      glossiness: { value: 0.4 }, // Glossy reflection strength
+      grainMap: { value: leatherGrainTexture } // ✅ Added uniform for fine-grain bump
     },
     vertexShader,
     fragmentShader,
-    side: THREE.DoubleSide,
+    side: THREE.DoubleSide
   });
 };
 
 /**
- * Updates carbon fiber material uniforms for dynamic color changes
+ * Updates Carroll Leather material uniforms for dynamic color changes
  */
-export const updateCarbonFiberUniforms = (material, baseColor, stitchColor) => {
+export const updateCarbonFiberUniforms = (material, fabricColor, stitchColor) => {
   if (material.uniforms) {
-    if (baseColor) {
-      material.uniforms.baseColor.value.set(baseColor);
+    if (fabricColor) {
+      material.uniforms.fabricColor.value.set(fabricColor);
     }
     if (stitchColor) {
       material.uniforms.stitchColor.value.set(stitchColor);

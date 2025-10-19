@@ -22,13 +22,48 @@ function CustomizationPanel({
   const [showFabricPalette, setShowFabricPalette] = useState(false);
   const [showStitchPalette, setShowStitchPalette] = useState(false);
   const [individualPalettes, setIndividualPalettes] = useState({});
+  
+  // Function to close other palettes when one opens
+  const closeOtherPalettes = (currentPalette) => {
+    if (currentPalette !== 'fabric') {
+      setShowFabricPalette(false);
+    }
+    if (currentPalette !== 'stitch') {
+      setShowStitchPalette(false);
+    }
+    if (currentPalette !== 'individual') {
+      setIndividualPalettes({});
+    }
+  };
+  
+  // Enhanced toggle functions that close other palettes
+  const toggleFabricPalette = () => {
+    if (!showFabricPalette) {
+      closeOtherPalettes('fabric');
+    }
+    setShowFabricPalette(!showFabricPalette);
+  };
+  
+  const toggleStitchPalette = () => {
+    if (!showStitchPalette) {
+      closeOtherPalettes('stitch');
+    }
+    setShowStitchPalette(!showStitchPalette);
+  };
 
   // Toggle individual palette visibility
   const toggleIndividualPalette = (meshName) => {
-    setIndividualPalettes(prev => ({
-      ...prev,
-      [meshName]: !prev[meshName]
-    }));
+    const isCurrentlyOpen = individualPalettes[meshName];
+    
+    if (!isCurrentlyOpen) {
+      closeOtherPalettes('individual');
+      setIndividualPalettes({ [meshName]: true });
+    } else {
+      setIndividualPalettes(prev => ({
+        ...prev,
+        [meshName]: false
+      }));
+    }
   };
   
   // Use centralized options from assets.js
@@ -214,7 +249,7 @@ function CustomizationPanel({
             currentColor={fabricColor}
             onColorChange={onFabricColorChange}
             isOpen={showFabricPalette}
-            onToggle={() => setShowFabricPalette(!showFabricPalette)}
+            onToggle={toggleFabricPalette}
             title="Fabric Colors"
           />
         </div>
@@ -243,7 +278,7 @@ function CustomizationPanel({
             currentColor={stitchColor}
             onColorChange={onStitchColorChange}
             isOpen={showStitchPalette}
-            onToggle={() => setShowStitchPalette(!showStitchPalette)}
+            onToggle={toggleStitchPalette}
             title="Stitch Colors"
           />
         </div>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { COLOR_PALETTE, COLOR_CATEGORIES } from '../config/colorPalette';
 
 const ColorPalettePicker = ({ 
@@ -6,9 +6,41 @@ const ColorPalettePicker = ({
   onColorChange, 
   isOpen, 
   onToggle,
-  title = "Select Color" 
+  title = "Select Color",
+  onOutsideClick // New prop to handle when another palette opens
 }) => {
   const [activeCategory, setActiveCategory] = useState('all');
+  const paletteRef = useRef(null);
+  
+  // Handle outside clicks - only close when clicking outside ALL palettes
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      // Don't close if clicking on any color palette picker
+      const clickedOnPalette = event.target.closest('[data-color-palette]');
+      if (!clickedOnPalette && isOpen && paletteRef.current && !paletteRef.current.contains(event.target)) {
+        onToggle();
+      }
+    };
+
+    if (isOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isOpen, onToggle]);
+  
+  // Close this palette when another one opens
+  useEffect(() => {
+    if (onOutsideClick && isOpen) {
+      onOutsideClick(() => {
+        if (isOpen) {
+          onToggle();
+        }
+      });
+    }
+  }, [isOpen, onOutsideClick, onToggle]);
 
   // Get colors to display based on active category
   const getDisplayColors = () => {
@@ -57,7 +89,7 @@ const ColorPalettePicker = ({
   }
 
   return (
-    <div style={{ position: 'relative' }}>
+    <div style={{ position: 'relative' }} data-color-palette ref={paletteRef}>
       {/* Color Button */}
       <button
         onClick={onToggle}

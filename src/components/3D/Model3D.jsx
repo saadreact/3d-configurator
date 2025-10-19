@@ -7,7 +7,7 @@ import { ShaderManager } from '../../shaders/ShaderManager';
 function Model3D({ 
   modelId = '1', // New prop for model selection
   stitchColor = '#ffffff',
-  fabricColor = '#8B4513',
+  fabricColor = '#ffffff',
   fabricType = 'leather',
   meshCustomizations = {}, // Individual mesh customizations
   highlightedMesh = null // Mesh name to highlight

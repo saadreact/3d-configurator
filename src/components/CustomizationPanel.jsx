@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { AVAILABLE_MODELS, CUSTOMIZATION_OPTIONS } from '../config/assets';
+import ColorPalettePicker from './ColorPalettePicker';
 
 function CustomizationPanel({ 
   modelId,
@@ -17,6 +18,19 @@ function CustomizationPanel({
   onMeshHighlight,
   onMeshUnhighlight
 }) {
+  // State for managing color palette visibility
+  const [showFabricPalette, setShowFabricPalette] = useState(false);
+  const [showStitchPalette, setShowStitchPalette] = useState(false);
+  const [individualPalettes, setIndividualPalettes] = useState({});
+
+  // Toggle individual palette visibility
+  const toggleIndividualPalette = (meshName) => {
+    setIndividualPalettes(prev => ({
+      ...prev,
+      [meshName]: !prev[meshName]
+    }));
+  };
+  
   // Use centralized options from assets.js
   const stitchPresets = CUSTOMIZATION_OPTIONS.stitching.colors.map(color => ({
     name: color.name,
@@ -191,54 +205,20 @@ function CustomizationPanel({
           Fabric Color
         </h3>
         
-        {/* Fabric Color Picker */}
+        {/* Fabric Color Palette Picker */}
         <div style={{ marginBottom: '12px' }}>
           <label style={{ display: 'block', marginBottom: '5px', fontSize: '13px', color: '#666' }}>
-            Custom Color:
+            Select Color:
           </label>
-          <input
-            type="color"
-            value={fabricColor}
-            onChange={(e) => onFabricColorChange(e.target.value)}
-            style={{
-              width: '100%',
-              height: '35px',
-              border: 'none',
-              borderRadius: '6px',
-              cursor: 'pointer'
-            }}
+          <ColorPalettePicker
+            currentColor={fabricColor}
+            onColorChange={onFabricColorChange}
+            isOpen={showFabricPalette}
+            onToggle={() => setShowFabricPalette(!showFabricPalette)}
+            title="Fabric Colors"
           />
         </div>
 
-        {/* Fabric Preset Colors */}
-        <div>
-          <label style={{ display: 'block', marginBottom: '8px', fontSize: '13px', color: '#666' }}>
-            Preset Colors:
-          </label>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '6px' }}>
-            {fabricPresets.map((preset) => (
-              <button
-                key={preset.name}
-                onClick={() => onFabricColorChange(preset.value)}
-                style={{
-                  padding: '8px 6px',
-                  border: fabricColor === preset.value ? '2px solid #333' : '1px solid #ddd',
-                  borderRadius: '4px',
-                  background: preset.value,
-                  color: ['#8B4513', '#D2B48C'].includes(preset.value) ? '#fff' : 
-                         preset.value === '#4A90E2' ? '#fff' : '#000',
-                  fontSize: '11px',
-                  cursor: 'pointer',
-                  fontWeight: fabricColor === preset.value ? 'bold' : 'normal',
-                  transition: 'all 0.2s'
-                }}
-                title={preset.name}
-              >
-                {preset.name}
-              </button>
-            ))}
-          </div>
-        </div>
       </div>
 
       {/* STITCHING SECTION */}
@@ -254,53 +234,20 @@ function CustomizationPanel({
           Stitching Color
         </h3>
         
-        {/* Stitch Color Picker */}
+        {/* Stitch Color Palette Picker */}
         <div style={{ marginBottom: '12px' }}>
           <label style={{ display: 'block', marginBottom: '5px', fontSize: '13px', color: '#666' }}>
-            Custom Color:
+            Select Color:
           </label>
-          <input
-            type="color"
-            value={stitchColor}
-            onChange={(e) => onStitchColorChange(e.target.value)}
-            style={{
-              width: '100%',
-              height: '35px',
-              border: 'none',
-              borderRadius: '6px',
-              cursor: 'pointer'
-            }}
+          <ColorPalettePicker
+            currentColor={stitchColor}
+            onColorChange={onStitchColorChange}
+            isOpen={showStitchPalette}
+            onToggle={() => setShowStitchPalette(!showStitchPalette)}
+            title="Stitch Colors"
           />
         </div>
 
-        {/* Stitch Preset Colors */}
-        <div>
-          <label style={{ display: 'block', marginBottom: '8px', fontSize: '13px', color: '#666' }}>
-            Preset Colors:
-          </label>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px' }}>
-            {stitchPresets.map((preset) => (
-              <button
-                key={preset.name}
-                onClick={() => onStitchColorChange(preset.value)}
-                style={{
-                  padding: '6px 4px',
-                  border: stitchColor === preset.value ? '2px solid #333' : '1px solid #ddd',
-                  borderRadius: '4px',
-                  background: preset.value,
-                  color: ['#ffffff', '#ffd700'].includes(preset.value) ? '#000' : '#fff',
-                  fontSize: '10px',
-                  cursor: 'pointer',
-                  fontWeight: stitchColor === preset.value ? 'bold' : 'normal',
-                  transition: 'all 0.2s'
-                }}
-                title={preset.name}
-              >
-                {preset.name}
-              </button>
-            ))}
-          </div>
-        </div>
       </div>
 
       {/* INDIVIDUAL CONTROLS TOGGLE */}
@@ -350,29 +297,25 @@ function CustomizationPanel({
                   </h4>
                   
                   <div>
-                    {/* Fabric Color Only */}
+                    {/* Fabric Color Palette */}
                     <label style={{ fontSize: '10px', color: '#666', marginBottom: '4px', display: 'block' }}>
                       Color:
                     </label>
-                    <input
-                      type="color"
-                      value={customization.fabricColor || fabricColor}
-                      onChange={(e) => onMeshCustomizationChange(part.name, {
-                        ...customization,
-                        fabricColor: e.target.value
-                      })}
-                      onFocus={() => onMeshHighlight && onMeshHighlight(part.name)}
-                      onBlur={() => onMeshUnhighlight && onMeshUnhighlight()}
+                    <div
                       onMouseEnter={() => onMeshHighlight && onMeshHighlight(part.name)}
                       onMouseLeave={() => onMeshUnhighlight && onMeshUnhighlight()}
-                      style={{
-                        width: '100%',
-                        height: '25px',
-                        border: 'none',
-                        borderRadius: '4px',
-                        cursor: 'pointer'
-                      }}
-                    />
+                    >
+                      <ColorPalettePicker
+                        currentColor={customization.fabricColor || fabricColor}
+                        onColorChange={(color) => onMeshCustomizationChange(part.name, {
+                          ...customization,
+                          fabricColor: color
+                        })}
+                        isOpen={individualPalettes[part.name]}
+                        onToggle={() => toggleIndividualPalette(part.name)}
+                        title={`${part.displayName} Color`}
+                      />
+                    </div>
                   </div>
                   
                   {/* Reset Button */}

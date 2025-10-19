@@ -108,7 +108,7 @@ function Scene3D({ stitchColor, fabricColor, fabricType, meshCustomizations, hig
           dampingFactor={0.05}
           target={[0, 0, 0]}
           zoomSpeed={0.5}
-          minDistance={0.1}
+          minDistance={1.2}
           maxDistance={3}
           autoRotate={false}
         />

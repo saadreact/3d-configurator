@@ -457,9 +457,9 @@ function Model3D({
                 float random = fract(sin(dot(gridId, vec2(12.9898, 78.233))) * 43758.5453);
                 float pebbleSize = 0.3 + 0.2 * random;
                 
-                // Create pebbled surface
+                // Create pebbled surface - all light grains
                 float grain = 1.0 - smoothstep(pebbleSize - 0.1, pebbleSize, hexDist);
-                grain *= 0.8 + 0.4 * random; // Vary intensity
+                grain *= 0.9 + 0.1 * random; // Light grains only, minimal variation
                 
                 return grain;
               }
@@ -476,8 +476,8 @@ function Model3D({
                 // Combine grains for realistic leather texture
                 float combinedGrain = grain1 * 0.6 + grain2 * 0.3 + grain3 * 0.1;
                 
-                // Apply grain to base color
-                vec3 grainedLeather = baseLeatherColor * (0.7 + 0.3 * combinedGrain);
+                // Apply grain to base color - consistent light appearance
+                vec3 grainedLeather = baseLeatherColor * (0.85 + 0.15 * combinedGrain);
                 
                 // Enhanced leather lighting with grain affecting roughness
                 vec3 normal = normalize(vNormal);
@@ -512,8 +512,8 @@ function Model3D({
                 float diamondLuminance = dot(diamondSample.rgb, vec3(0.299, 0.587, 0.114));
                 float diamondMask = 1.0 - step(0.85, diamondLuminance); // White (>0.85) becomes transparent
                 
-                // Blend diamond pattern over AO result
-                vec3 afterDiamond = mix(afterAO, diamondSample.rgb * afterAO, diamondMask * 0.4);
+                // Blend diamond pattern over AO result - more prominent
+                vec3 afterDiamond = mix(afterAO, diamondSample.rgb * afterAO, diamondMask * 0.7);
                 
                 // Step 4: Apply Stitch layer (PNG - with independent color control)
                 vec2 stitchUV = vec2(vUv.x, 1.0 - vUv.y); // Use same UV flip as AO
@@ -773,7 +773,7 @@ function Model3D({
             ref={meshRef}
             object={scene}
             scale={modelConfig?.scale || [1, 1, 1]}
-            position={modelConfig?.position || [0, 0, 0]}
+            position={modelConfig?.position || [0.5, 0, 0]}
             rotation={modelConfig?.rotation || [0, 0, 0]}
           />
         )

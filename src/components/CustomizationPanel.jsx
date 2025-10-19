@@ -187,15 +187,15 @@ function CustomizationPanel({
           Fabric Type
         </h3>
         
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '4px' }}>
           {fabricTypeOptions.map((option) => (
             <button
               key={option.id}
               onClick={() => onFabricTypeChange(option.id)}
               style={{
-                padding: '8px',
+                padding: '4px',
                 border: fabricType === option.id ? '2px solid #007bff' : '1px solid #ddd',
-                borderRadius: '6px',
+                borderRadius: '4px',
                 background: fabricType === option.id ? '#f0f8ff' : '#ffffff',
                 cursor: 'pointer',
                 textAlign: 'center',
@@ -203,29 +203,29 @@ function CustomizationPanel({
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
-                gap: '4px',
-                minHeight: '70px'
+                gap: '2px',
+                minHeight: '45px'
               }}
               title={option.description}
             >
               <span style={{ 
-                fontSize: '14px', 
+                fontSize: '10px', 
                 fontWeight: 'bold',
                 backgroundColor: fabricType === option.id ? '#007bff' : '#666',
                 color: 'white',
                 borderRadius: '50%',
-                width: '20px',
-                height: '20px',
+                width: '16px',
+                height: '16px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 flexShrink: 0
               }}>{option.icon}</span>
               <div style={{ 
-                fontSize: '10px', 
+                fontSize: '8px', 
                 fontWeight: fabricType === option.id ? 'bold' : 'normal',
                 color: '#333',
-                lineHeight: '1.2'
+                lineHeight: '1.1'
               }}>
                 {option.name}
               </div>

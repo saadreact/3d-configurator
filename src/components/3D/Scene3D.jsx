@@ -18,7 +18,7 @@ function Scene3D({ modelId, stitchColor, fabricColor, fabricType, meshCustomizat
     <div style={{ 
       width: '100%', 
       height: '100%', 
-      background: '#ffffff',
+      background: '#f5f5f5',
       position: 'relative',
       margin: 0,
       padding: 0
@@ -38,10 +38,10 @@ function Scene3D({ modelId, stitchColor, fabricColor, fabricType, meshCustomizat
           outputColorSpace: THREE.SRGBColorSpace
         }}
         shadows
-        style={{ background: '#ffffff' }}
+        style={{ background: '#f5f5f5' }}
       >
         {/* Set scene background to white */}
-        <color attach="background" args={['#ffffff']} />
+        <color attach="background" args={['#f5f5f5']} />
         {/* Improved lighting setup for materials and stitching */}
         <ambientLight intensity={0.4} color="#ffffff" />
         

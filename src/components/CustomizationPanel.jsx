@@ -1,6 +1,9 @@
 import React from 'react';
+import { AVAILABLE_MODELS, CUSTOMIZATION_OPTIONS } from '../config/assets';
 
 function CustomizationPanel({ 
+  modelId,
+  onModelIdChange,
   stitchColor, 
   onStitchColorChange, 
   fabricColor, 
@@ -14,25 +17,16 @@ function CustomizationPanel({
   onMeshHighlight,
   onMeshUnhighlight
 }) {
-  const stitchPresets = [
-    { name: 'White', value: '#ffffff' },
-    { name: 'Red', value: '#ff0000' },
-    { name: 'Blue', value: '#0066cc' },
-    { name: 'Gold', value: '#ffd700' },
-    { name: 'Black', value: '#000000' },
-    { name: 'Green', value: '#00aa00' },
-  ];
+  // Use centralized options from assets.js
+  const stitchPresets = CUSTOMIZATION_OPTIONS.stitching.colors.map(color => ({
+    name: color.name,
+    value: color.hex
+  }));
   
-  const fabricPresets = [
-    { name: 'Brown Leather', value: '#8B4513' },
-    { name: 'Black Leather', value: '#2C2C2C' },
-    { name: 'Charcoal', value: '#36454F' },
-    { name: 'Tan Leather', value: '#D2B48C' },
-    { name: 'Red Leather', value: '#A52A2A' },
-    { name: 'Blue Fabric', value: '#4A90E2' },
-    { name: 'Gray Fabric', value: '#666666' },
-    { name: 'Dark Gray', value: '#1C1C1C' },
-  ];
+  const fabricPresets = CUSTOMIZATION_OPTIONS.colors.primary.map(color => ({
+    name: color.name,
+    value: color.hex
+  }));
   
   const fabricTypeOptions = [
     { id: 'leather', name: 'Premium Leather', icon: 'L', description: 'Luxury leather with natural texture' },
@@ -41,7 +35,6 @@ function CustomizationPanel({
     { id: 'vinyl', name: 'Synthetic Vinyl', icon: 'V', description: 'Durable synthetic material' },
     { id: 'mesh', name: 'Breathable Mesh', icon: 'M', description: 'Ventilated mesh fabric' },
     { id: 'carbon', name: 'Carbon Fiber', icon: 'C', description: 'High-tech carbon fiber weave' },
-    { id: 'debug_texture', name: 'Debug Texture', icon: 'DT', description: 'Test PNG texture with color control' },
   ];
   
   const meshParts = [
@@ -82,6 +75,42 @@ function CustomizationPanel({
       }}>
         Seat Customization
       </h2>
+      
+      {/* MODEL SELECTION */}
+      <div style={{ marginBottom: '25px' }}>
+        <h3 style={{ 
+          margin: '0 0 15px 0', 
+          fontSize: '16px', 
+          color: '#555',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px'
+        }}>
+          Model Selection
+        </h3>
+        
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px' }}>
+          {AVAILABLE_MODELS.map(model => (
+            <button
+              key={model.id}
+              onClick={() => onModelIdChange(model.id)}
+              style={{
+                padding: '12px 8px',
+                border: modelId === model.id ? '2px solid #007bff' : '1px solid #ddd',
+                borderRadius: '6px',
+                background: modelId === model.id ? '#f0f8ff' : '#ffffff',
+                cursor: 'pointer',
+                textAlign: 'center',
+                transition: 'all 0.2s',
+                fontWeight: modelId === model.id ? 'bold' : 'normal'
+              }}
+              title={model.description}
+            >
+              {model.name}
+            </button>
+          ))}
+        </div>
+      </div>
       
       {/* FABRIC TYPE SELECTION */}
       <div style={{ marginBottom: '25px' }}>
@@ -375,6 +404,7 @@ function CustomizationPanel({
           <strong>Current Selection:</strong>
         </div>
         <div style={{ fontSize: '11px', color: '#888', display: 'flex', flexDirection: 'column', gap: '2px' }}>
+          <div>Model: {AVAILABLE_MODELS.find(m => m.id === modelId)?.name || `Model ${modelId}`}</div>
           <div>Type: {fabricTypeOptions.find(f => f.id === fabricType)?.name || 'Unknown'}</div>
           <div>Color: {fabricColor}</div>
           <div>Stitch: {stitchColor}</div>

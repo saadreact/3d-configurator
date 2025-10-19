@@ -4,7 +4,7 @@ import * as THREE from 'three';
  * Creates a custom shader material with carbon fiber weave pattern
  * Generates the characteristic crosshatch/checkerboard pattern of carbon fiber
  */
-export const createCarbonFiberMaterial = (baseColor) => {
+export const createCarbonFiberMaterial = (baseColor, stitchColor, textures) => {
   const vertexShader = `
     varying vec2 vUv;
     varying vec3 vNormal;
@@ -21,6 +21,8 @@ export const createCarbonFiberMaterial = (baseColor) => {
 
   const fragmentShader = `
     uniform vec3 baseColor;
+    uniform vec3 stitchColor;
+    uniform sampler2D stitchMap;
     uniform float weaveScale;
     uniform float weaveContrast;
     uniform float glossiness;
@@ -88,13 +90,28 @@ export const createCarbonFiberMaterial = (baseColor) => {
       float fresnel = pow(1.0 - max(dot(viewDir, normalize(vNormal)), 0.0), 2.0);
       finalColor += vec3(0.1, 0.15, 0.2) * fresnel * glossiness;
       
-      gl_FragColor = vec4(finalColor, 1.0);
+      // Apply stitching (binding threads for carbon fiber)
+      vec2 stitchUV = vec2(vUv.x, 1.0 - vUv.y);
+      vec4 stitchSample = texture2D(stitchMap, stitchUV);
+      
+      float stitchAlpha = stitchSample.a;
+      if (stitchAlpha < 0.01) {
+        float stitchLuminance = dot(stitchSample.rgb, vec3(0.299, 0.587, 0.114));
+        stitchAlpha = step(0.1, stitchLuminance) * (1.0 - step(0.9, stitchLuminance));
+      }
+      
+      // Final result with stitching (binding threads)
+      vec3 finalResult = mix(finalColor, stitchColor, stitchAlpha * 0.8); // Strong for carbon
+      
+      gl_FragColor = vec4(finalResult, 1.0);
     }
   `;
 
   return new THREE.ShaderMaterial({
     uniforms: {
       baseColor: { value: new THREE.Color(baseColor) },
+      stitchColor: { value: new THREE.Color(stitchColor || '#ffffff') },
+      stitchMap: { value: textures?.stitch || null },
       weaveScale: { value: 15.0 }, // Pattern density
       weaveContrast: { value: 0.6 }, // How visible the weave is
       glossiness: { value: 0.4 }, // Glossy reflection strength
@@ -108,9 +125,14 @@ export const createCarbonFiberMaterial = (baseColor) => {
 /**
  * Updates carbon fiber material uniforms for dynamic color changes
  */
-export const updateCarbonFiberUniforms = (material, baseColor) => {
+export const updateCarbonFiberUniforms = (material, baseColor, stitchColor) => {
   if (material.uniforms) {
-    material.uniforms.baseColor.value.set(baseColor);
+    if (baseColor) {
+      material.uniforms.baseColor.value.set(baseColor);
+    }
+    if (stitchColor) {
+      material.uniforms.stitchColor.value.set(stitchColor);
+    }
     material.needsUpdate = true;
   }
 };

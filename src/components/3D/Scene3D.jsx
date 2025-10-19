@@ -13,7 +13,7 @@ function LoadingFallback() {
   );
 }
 
-function Scene3D({ stitchColor, fabricColor, fabricType, meshCustomizations, highlightedMesh }) {
+function Scene3D({ modelId, stitchColor, fabricColor, fabricType, meshCustomizations, highlightedMesh }) {
   return (
     <div style={{ 
       width: '100vw', 
@@ -89,6 +89,7 @@ function Scene3D({ stitchColor, fabricColor, fabricType, meshCustomizations, hig
         {/* Chair Model with Suspense for loading */}
         <Suspense fallback={<LoadingFallback />}>
           <Model3D 
+            modelId={modelId}
             stitchColor={stitchColor}
             fabricColor={fabricColor}
             fabricType={fabricType}

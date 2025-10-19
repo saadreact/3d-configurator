@@ -4,6 +4,7 @@ import CustomizationPanel from './components/CustomizationPanel'
 import './App.css'
 
 function App() {
+  const [modelId, setModelId] = useState('1'); // New state for model selection
   const [stitchColor, setStitchColor] = useState('#ffffff');
   const [fabricColor, setFabricColor] = useState('#8B4513');
   const [fabricType, setFabricType] = useState('leather');
@@ -29,6 +30,7 @@ function App() {
   return (
     <div className="App">
       <Scene3D 
+        modelId={modelId}
         stitchColor={stitchColor} 
         fabricColor={fabricColor}
         fabricType={fabricType}
@@ -36,6 +38,8 @@ function App() {
         highlightedMesh={highlightedMesh}
       />
       <CustomizationPanel 
+        modelId={modelId}
+        onModelIdChange={setModelId}
         stitchColor={stitchColor} 
         onStitchColorChange={setStitchColor}
         fabricColor={fabricColor}

@@ -4,6 +4,11 @@ import * as THREE from 'three';
  * Creates a Carroll Leather material - authentic, premium leather with natural characteristics
  */
 export const createCarrollLeatherMaterial = (fabricColor, stitchColor, textures) => {
+  // ✅ Load fine-grain procedural bump texture for extra realism
+  const leatherGrainTexture = new THREE.TextureLoader().load('/assets/fabrics/CarrollLeather.png');
+  leatherGrainTexture.wrapS = leatherGrainTexture.wrapT = THREE.RepeatWrapping;
+  leatherGrainTexture.anisotropy = 8;
+
   const vertexShader = `
     varying vec2 vUv;
     varying vec3 vNormal;
@@ -22,65 +27,81 @@ export const createCarrollLeatherMaterial = (fabricColor, stitchColor, textures)
     uniform sampler2D aoMap;
     uniform sampler2D diamondNormalMap;
     uniform sampler2D stitchMap;
+    uniform sampler2D grainMap; // ✅ New fine-grain bump map
     uniform vec3 fabricColor;
     uniform vec3 stitchColor;
     varying vec2 vUv;
     varying vec3 vNormal;
     varying vec3 vWorldPosition;
     
-    // Procedural natural leather grain - organic, irregular patterns
-    float naturalLeatherGrain(vec2 uv, float scale) {
-      vec2 grid = uv * scale;
-      vec2 gridId = floor(grid);
-      vec2 gridUv = fract(grid);
+    // Realistic natural leather texture - no grid patterns
+    float naturalLeatherGrain(vec2 uv) {
+      // Use continuous noise instead of grid-based patterns
+      vec2 p = uv * 100.0; // Scale for leather grain detail
       
-      // Create natural, irregular leather grain
-      float random1 = fract(sin(dot(gridId, vec2(12.9898, 78.233))) * 43758.5453);
-      float random2 = fract(sin(dot(gridId + vec2(3.7, 1.1), vec2(93.9898, 67.345))) * 43758.5453);
-      float random3 = fract(sin(dot(gridId + vec2(7.3, 4.9), vec2(57.123, 41.789))) * 43758.5453);
+      // Multi-octave noise for organic leather texture
+      float noise = 0.0;
+      float amplitude = 1.0;
+      float frequency = 1.0;
       
-      // Natural leather has organic, flowing patterns
-      vec2 offset = vec2(random1, random2) * 0.5;
-      vec2 naturalUV = gridUv + offset;
+      for(int i = 0; i < 4; i++) {
+        // Organic noise using sine waves with different phases
+        float n1 = sin(p.x * frequency + sin(p.y * frequency * 1.3) * 0.5) * 0.5 + 0.5;
+        float n2 = sin(p.y * frequency * 1.1 + sin(p.x * frequency * 0.8) * 0.7) * 0.5 + 0.5;
+        float n3 = sin((p.x + p.y) * frequency * 0.7) * 0.5 + 0.5;
+        
+        // Combine and add to noise
+        noise += (n1 + n2 + n3) / 3.0 * amplitude;
+        
+        amplitude *= 0.5;
+        frequency *= 2.0;
+        p *= 1.3; // Slight rotation for each octave
+      }
       
-      // Create organic pore-like structures
-      float porePattern = sin(naturalUV.x * 8.0 + random1 * 6.28) * sin(naturalUV.y * 7.0 + random2 * 6.28);
-      porePattern = porePattern * 0.5 + 0.5;
+      // Normalize and add some sharpness for leather pebbles
+      noise = noise / 2.0; // Normalize
+      noise = pow(noise, 0.8); // Add some contrast
       
-      // Add natural variation
-      float naturalVariation = (random1 + random2 + random3) / 3.0;
-      
-      return mix(porePattern, naturalVariation, 0.4);
+      return noise;
     }
     
     void main() {
       // Base Carroll leather color
       vec3 baseLeatherColor = fabricColor;
       
-      // Generate natural leather grain at multiple scales
-      float grain1 = naturalLeatherGrain(vUv, 120.0);  // Fine grain
-      float grain2 = naturalLeatherGrain(vUv, 60.0);   // Medium grain
-      float grain3 = naturalLeatherGrain(vUv, 30.0);   // Coarse grain
+      // Generate organic leather texture - no repetitive patterns
+      float grain = naturalLeatherGrain(vUv);
+
+      // ✅ Blend in procedural grain texture for realistic bumpiness
+      vec3 grainSample = texture2D(grainMap, vUv * 30.0).rgb;
+      float fineGrain = dot(grainSample, vec3(0.333));
+      grain = mix(grain, fineGrain, 0.6); // blend strength controls realism
       
-      // Combine grains for natural leather appearance
-      float combinedGrain = grain1 * 0.5 + grain2 * 0.3 + grain3 * 0.2;
+      // Create natural leather variation
+      vec3 naturalLeather = baseLeatherColor * (0.8 + 0.2 * grain);
       
-      // Apply natural grain variation to base color
-      vec3 naturalLeather = baseLeatherColor * (0.8 + 0.2 * combinedGrain);
+      // Add subtle darker areas for depth (leather valleys)
+      float darkness = 1.0 - grain;
+      naturalLeather = mix(naturalLeather, baseLeatherColor * 0.7, darkness * 0.15);
       
-      // Natural leather lighting - warm, rich appearance
+      // Enhanced natural leather lighting - matches reference contrast
       vec3 normal = normalize(vNormal);
       vec3 lightDir = normalize(vec3(1.0, 1.0, 1.0));
       vec3 viewDir = normalize(cameraPosition - vWorldPosition);
       
+      // Natural leather lighting with organic grain variation
       float NdotL = max(dot(normal, lightDir), 0.0);
-      vec3 diffuse = naturalLeather * NdotL * 0.8; // Rich diffuse reflection
-      vec3 ambient = naturalLeather * 0.35; // Warm ambient
+      float grainLighting = 0.85 + 0.15 * grain; // Subtle grain-based lighting
+      vec3 diffuse = naturalLeather * NdotL * grainLighting * 0.8;
       
-      // Natural leather specular - warm, subtle sheen
+      // Warm ambient for natural leather feel
+      vec3 ambient = naturalLeather * 0.3;
+      
+      // Subtle specular that varies with grain
       vec3 reflectDir = reflect(-lightDir, normal);
-      float spec = pow(max(dot(viewDir, reflectDir), 0.0), 16.0 + 12.0 * combinedGrain);
-      vec3 specular = vec3(0.15, 0.12, 0.09) * spec * (0.8 + 0.4 * combinedGrain); // Warm leather specular
+      float specPower = 16.0 + 8.0 * grain; // Grain affects shininess subtly
+      float spec = pow(max(dot(viewDir, reflectDir), 0.0), specPower);
+      vec3 specular = vec3(0.1, 0.08, 0.06) * spec * (0.5 + 0.3 * grain); // Warm leather specular
       
       vec3 leatherBase = ambient + diffuse + specular;
       
@@ -124,7 +145,8 @@ export const createCarrollLeatherMaterial = (fabricColor, stitchColor, textures)
       diamondNormalMap: { value: textures.diamondNormal },
       stitchMap: { value: textures.stitch },
       fabricColor: { value: new THREE.Color(fabricColor) },
-      stitchColor: { value: new THREE.Color(stitchColor || '#ffffff') }
+      stitchColor: { value: new THREE.Color(stitchColor || '#ffffff') },
+      grainMap: { value: leatherGrainTexture } // ✅ Added uniform for fine-grain bump
     },
     vertexShader,
     fragmentShader,

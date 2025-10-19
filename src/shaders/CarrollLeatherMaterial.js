@@ -95,7 +95,7 @@ export const createCarrollLeatherMaterial = (fabricColor, stitchColor, textures)
       vec3 diffuse = naturalLeather * NdotL * grainLighting * 0.8;
       
       // Warm ambient for natural leather feel
-      vec3 ambient = naturalLeather * 0.3;
+      vec3 ambient = naturalLeather * 0.4;
       
       // Subtle specular that varies with grain
       vec3 reflectDir = reflect(-lightDir, normal);
@@ -109,7 +109,7 @@ export const createCarrollLeatherMaterial = (fabricColor, stitchColor, textures)
       vec2 aoUV = vec2(vUv.x, 1.0 - vUv.y);
       vec4 aoSample = texture2D(aoMap, aoUV);
       float aoIntensity = aoSample.r;
-      vec3 afterAO = leatherBase * mix(0.4, 1.0, aoIntensity);
+      vec3 afterAO = leatherBase * mix(0.5, 1.0, aoIntensity);
       
       // Apply Diamond Normal layer (natural leather patterns)
       vec2 diamondUV = vec2(vUv.x, 1.0 - vUv.y);

@@ -6,10 +6,16 @@ import * as THREE from 'three';
  * Creates a Carroll Leather material - authentic, premium leather with natural characteristics
  */
 export const createLeatherMaterial = (fabricColor, stitchColor, textures) => {
-  // ✅ Load fine-grain procedural bump texture for extra realism
-  const leatherGrainTexture = new THREE.TextureLoader().load('/assets/fabrics/CarrollLeather.png');
-  leatherGrainTexture.wrapS = leatherGrainTexture.wrapT = THREE.RepeatWrapping;
-  leatherGrainTexture.anisotropy = 8;
+  // Use grain texture from textures if available, otherwise create procedural
+  let leatherGrainTexture = null;
+  if (textures.grainTexture) {
+    leatherGrainTexture = textures.grainTexture;
+  } else {
+    // Fallback to procedural texture if no grain texture provided
+    leatherGrainTexture = new THREE.TextureLoader().load('/assets/fabrics/CarrollLeather.png');
+    leatherGrainTexture.wrapS = leatherGrainTexture.wrapT = THREE.RepeatWrapping;
+    leatherGrainTexture.anisotropy = 8;
+  }
 
   const vertexShader = `
     varying vec2 vUv;
@@ -113,7 +119,7 @@ export const createLeatherMaterial = (fabricColor, stitchColor, textures) => {
       float aoIntensity = aoSample.r;
       vec3 afterAO = leatherBase * mix(0.5, 1.0, aoIntensity);
       
-      // Apply Diamond Normal layer (natural leather patterns)
+      // Apply Dynamic Pattern layer (leather patterns)
       vec2 diamondUV = vec2(vUv.x, 1.0 - vUv.y);
       vec4 diamondSample = texture2D(diamondNormalMap, diamondUV);
       
@@ -121,7 +127,7 @@ export const createLeatherMaterial = (fabricColor, stitchColor, textures) => {
       float diamondLuminance = dot(diamondSample.rgb, vec3(0.299, 0.587, 0.114));
       float diamondMask = 1.0 - step(0.85, diamondLuminance);
       
-      // Blend natural leather pattern
+      // Blend dynamic leather pattern
       vec3 afterDiamond = mix(afterAO, diamondSample.rgb * afterAO, diamondMask * 0.6);
       
       // Apply stitching - Carroll leather has traditional, high-quality stitching

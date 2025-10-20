@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { AVAILABLE_MODELS, CUSTOMIZATION_OPTIONS } from '../config/assets';
 import { COLOR_PALETTE } from '../config/colorPalette';
 import ColorPalettePicker from './ColorPalettePicker';
+import { getPatternOptionsForModel, patternLoader } from '../utils/PatternLoader';
 
 function CustomizationPanel({ 
   modelId,
@@ -17,12 +18,16 @@ function CustomizationPanel({
   showIndividualControls = false,
   onToggleIndividualControls,
   onMeshHighlight,
-  onMeshUnhighlight
+  onMeshUnhighlight,
+  patternId,
+  onPatternChange
 }) {
-  // State for managing color palette visibility
+  // State for managing color palette visibility and patterns
   const [showFabricPalette, setShowFabricPalette] = useState(false);
   const [showStitchPalette, setShowStitchPalette] = useState(false);
   const [individualPalettes, setIndividualPalettes] = useState({});
+  const [availablePatterns, setAvailablePatterns] = useState([]);
+  const [patternThumbnails, setPatternThumbnails] = useState({});
   
   // Function to close other palettes when one opens
   const closeOtherPalettes = (currentPalette) => {
@@ -102,6 +107,27 @@ function CustomizationPanel({
     { id: 'carroll-leather', name: 'Carroll Leather', icon: 'CL', description: 'Authentic premium leather collections' },
   ];
   
+  // Load available patterns based on current model
+  useEffect(() => {
+    const patterns = getPatternOptionsForModel(modelId);
+    setAvailablePatterns(patterns);
+    
+    // Create thumbnail URLs for patterns (same as texture path for now)
+    const thumbnails = {};
+    patterns.forEach(pattern => {
+      if (pattern.path) {
+        thumbnails[pattern.id] = pattern.path;
+      }
+    });
+    setPatternThumbnails(thumbnails);
+    
+    // Reset pattern selection when model changes to ensure compatibility
+    const currentPatternExists = patterns.some(p => p.id === patternId);
+    if (!currentPatternExists) {
+      onPatternChange('default');
+    }
+  }, [modelId, patternId, onPatternChange]);
+
   const meshParts = [
     { name: 'base', displayName: 'Base' },
     { name: 'seat_bottom', displayName: 'Seat Bottom' },
@@ -232,6 +258,120 @@ function CustomizationPanel({
               </div>
             </button>
           ))}
+        </div>
+      </div>
+      
+      {/* PATTERN SELECTION SECTION */}
+      <div style={{ marginBottom: '25px' }}>
+        <h3 style={{ 
+          margin: '0 0 15px 0', 
+          fontSize: '16px', 
+          color: '#555',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px'
+        }}>
+          Pattern Selection
+        </h3>
+        
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(4, 1fr)',
+          gap: '8px',
+          marginBottom: '12px'
+        }}>
+          {availablePatterns.map((pattern, index) => {
+            const isSelected = patternId === pattern.id;
+            const isDefault = pattern.id === 'default';
+            
+            return (
+              <button
+                key={pattern.id}
+                onClick={() => onPatternChange(pattern.id)}
+                style={{
+                  padding: '8px',
+                  border: isSelected ? '3px solid #007bff' : '1px solid #ddd',
+                  borderRadius: '6px',
+                  background: '#ffffff',
+                  cursor: 'pointer',
+                  textAlign: 'center',
+                  transition: 'all 0.2s',
+                  aspectRatio: '1',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '4px',
+                  minHeight: '60px',
+                  position: 'relative',
+                  overflow: 'hidden'
+                }}
+                title={pattern.name}
+              >
+                {/* Pattern Preview */}
+                {isDefault ? (
+                  <div style={{
+                    width: '100%',
+                    height: '30px',
+                    background: 'linear-gradient(45deg, #f0f0f0 25%, transparent 25%, transparent 75%, #f0f0f0 75%), linear-gradient(45deg, #f0f0f0 25%, transparent 25%, transparent 75%, #f0f0f0 75%)',
+                    backgroundSize: '8px 8px',
+                    backgroundPosition: '0 0, 4px 4px',
+                    borderRadius: '3px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '12px',
+                    color: '#666'
+                  }}>
+                    None
+                  </div>
+                ) : (
+                  <div style={{
+                    width: '100%',
+                    height: '30px',
+                    backgroundImage: pattern.thumbnail ? `url(${pattern.thumbnail})` : 'none',
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center',
+                    backgroundRepeat: 'no-repeat',
+                    borderRadius: '3px',
+                    backgroundColor: '#f5f5f5'
+                  }} />
+                )}
+                
+                {/* Pattern Name */}
+                <div style={{
+                  fontSize: '9px',
+                  color: isSelected ? '#007bff' : '#666',
+                  fontWeight: isSelected ? 'bold' : 'normal',
+                  lineHeight: '1.2',
+                  textAlign: 'center',
+                  wordBreak: 'break-word'
+                }}>
+                  {pattern.name.replace(' Pattern', '').replace('Pattern ', '')}
+                </div>
+                
+                {/* Selection Indicator */}
+                {isSelected && (
+                  <div style={{
+                    position: 'absolute',
+                    top: '4px',
+                    right: '4px',
+                    width: '16px',
+                    height: '16px',
+                    borderRadius: '50%',
+                    backgroundColor: '#007bff',
+                    color: 'white',
+                    fontSize: '10px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}>
+                    ✓
+                  </div>
+                )}
+              </button>
+            );
+          })}
         </div>
       </div>
       
@@ -487,6 +627,7 @@ function CustomizationPanel({
         <div style={{ fontSize: '11px', color: '#888', display: 'flex', flexDirection: 'column', gap: '2px' }}>
           <div>Model: {AVAILABLE_MODELS.find(m => m.id === modelId)?.name || `Model ${modelId}`}</div>
           <div>Type: {fabricTypeOptions.find(f => f.id === fabricType)?.name || 'Unknown'}</div>
+          <div>Pattern: {availablePatterns.find(p => p.id === patternId)?.name || 'None'}</div>
           <div>Color: {fabricColor}</div>
           <div>Stitch: {stitchColor}</div>
           {showIndividualControls && (

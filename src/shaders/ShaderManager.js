@@ -8,12 +8,32 @@ import { createMiamiVinylMaterial, updateMiamiVinylUniforms } from './MiamiVinyl
 import { createUltraleatherMaterial, updateUltraleatherUniforms } from './UltraleatherMaterial';
 import { createBrisaDistressedMaterial, updateBrisaDistressedUniforms } from './BrisaDistressedMaterial';
 import { createCarrollLeatherMaterial, updateCarrollLeatherUniforms } from './CarrollLeatherMaterial';
+import { patternLoader } from '../utils/PatternLoader';
 
 /**
  * Central shader manager for all fabric types
- * Handles creation and updates of different fabric shaders
+ * Handles creation and updates of different fabric shaders with dynamic patterns
  */
 export class ShaderManager {
+  static copySamplerSettings(targetTex, sourceTex) {
+    if (!targetTex || !sourceTex) return;
+    targetTex.wrapS = sourceTex.wrapS;
+    targetTex.wrapT = sourceTex.wrapT;
+    targetTex.magFilter = sourceTex.magFilter;
+    targetTex.minFilter = sourceTex.minFilter;
+    targetTex.anisotropy = sourceTex.anisotropy || targetTex.anisotropy;
+    targetTex.offset.copy(sourceTex.offset);
+    targetTex.repeat.copy(sourceTex.repeat);
+    targetTex.center?.copy?.(sourceTex.center || { x: 0, y: 0 });
+    targetTex.rotation = sourceTex.rotation || 0;
+    // Ensure flipY matches how other textures are configured
+    targetTex.flipY = sourceTex.flipY;
+    // Match color space/encoding
+    if (targetTex.colorSpace !== undefined && sourceTex.colorSpace !== undefined) {
+      targetTex.colorSpace = sourceTex.colorSpace;
+    }
+    targetTex.needsUpdate = true;
+  }
   static fabricTypes = {
     leather: {
       name: 'Premium Leather',
@@ -90,14 +110,15 @@ export class ShaderManager {
     
     if (!fabricConfig) {
       console.warn(`Unknown fabric type: ${fabricType}, falling back to leather`);
-      return this.fabricTypes.leather.createMaterial(fabricColor, stitchColor, textures);
+      fabricType = 'leather';
     }
 
+    const finalFabricConfig = this.fabricTypes[fabricType];
     // Create material based on type
-    if (fabricConfig.hasStitching) {
-      return fabricConfig.createMaterial(fabricColor, stitchColor, textures);
+    if (finalFabricConfig.hasStitching) {
+      return finalFabricConfig.createMaterial(fabricColor, stitchColor, textures);
     } else {
-      return fabricConfig.createMaterial(fabricColor, textures);
+      return finalFabricConfig.createMaterial(fabricColor, textures);
     }
   }
 
@@ -107,8 +128,10 @@ export class ShaderManager {
    * @param {string} fabricType - The fabric type
    * @param {string} fabricColor - New fabric color
    * @param {string} stitchColor - New stitch color (if applicable)
+   * @param {string} patternId - New pattern ID (if applicable)
+   * @param {object} originalTextures - Original textures for default pattern restoration
    */
-  static updateMaterial(material, fabricType, fabricColor, stitchColor) {
+  static async updateMaterial(material, fabricType, fabricColor, stitchColor, patternId = null, originalTextures = null) {
     const fabricConfig = this.fabricTypes[fabricType];
     
     if (!fabricConfig) {
@@ -116,7 +139,32 @@ export class ShaderManager {
       return;
     }
 
-    // Update material based on type
+    // Update pattern if specified (including handling 'default' pattern)
+    if (patternId !== null && material.uniforms && material.uniforms.diamondNormalMap) {
+      try {
+        let patternTexture = null;
+        if (patternId === 'default') {
+          // Restore original diamond normal texture
+          patternTexture = originalTextures?.diamondNormal || material.uniforms.diamondNormalMap.value;
+        } else {
+          patternTexture = await patternLoader.createPatternTexture(patternId);
+        }
+
+        // Copy sampler settings from existing diamond map if available
+        const currentTex = material.uniforms.diamondNormalMap.value;
+        if (patternTexture && currentTex) {
+          this.copySamplerSettings(patternTexture, currentTex);
+        }
+
+        material.uniforms.diamondNormalMap.value = patternTexture;
+        material.needsUpdate = true;
+        console.log(`✅ Updated pattern to ${patternId} for ${fabricType}`);
+      } catch (error) {
+        console.warn(`Failed to update pattern ${patternId}:`, error);
+      }
+    }
+
+    // Update material colors based on type
     if (fabricConfig.hasStitching) {
       fabricConfig.updateUniforms(material, fabricColor, stitchColor);
     } else {

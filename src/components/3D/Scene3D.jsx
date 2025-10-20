@@ -13,7 +13,7 @@ function LoadingFallback() {
   );
 }
 
-function Scene3D({ modelId, stitchColor, fabricColor, fabricType, meshCustomizations, highlightedMesh }) {
+function Scene3D({ modelId, stitchColor, fabricColor, fabricType, patternId, meshCustomizations, highlightedMesh }) {
   return (
     <div style={{ 
       width: '100%', 
@@ -91,6 +91,7 @@ function Scene3D({ modelId, stitchColor, fabricColor, fabricType, meshCustomizat
             stitchColor={stitchColor}
             fabricColor={fabricColor}
             fabricType={fabricType}
+            patternId={patternId}
             meshCustomizations={meshCustomizations}
             highlightedMesh={highlightedMesh}
           />

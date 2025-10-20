@@ -8,6 +8,7 @@ function App() {
   const [stitchColor, setStitchColor] = useState('#ffffff');
   const [fabricColor, setFabricColor] = useState('#ffffff');
   const [fabricType, setFabricType] = useState('leather');
+  const [patternId, setPatternId] = useState('default'); // New state for pattern selection
   const [meshCustomizations, setMeshCustomizations] = useState({});
   const [showIndividualControls, setShowIndividualControls] = useState(false);
   const [highlightedMesh, setHighlightedMesh] = useState(null);
@@ -39,6 +40,8 @@ function App() {
           onFabricColorChange={setFabricColor}
           fabricType={fabricType}
           onFabricTypeChange={setFabricType}
+          patternId={patternId}
+          onPatternChange={setPatternId}
           meshCustomizations={meshCustomizations}
           onMeshCustomizationChange={handleMeshCustomizationChange}
           showIndividualControls={showIndividualControls}
@@ -53,6 +56,7 @@ function App() {
           stitchColor={stitchColor} 
           fabricColor={fabricColor}
           fabricType={fabricType}
+          patternId={patternId}
           meshCustomizations={meshCustomizations}
           highlightedMesh={highlightedMesh}
         />

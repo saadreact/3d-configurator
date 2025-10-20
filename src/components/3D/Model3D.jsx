@@ -10,20 +10,37 @@ function Model3D({
   fabricColor = '#ffffff',
   fabricType = 'leather',
   meshCustomizations = {}, // Individual mesh customizations
-  highlightedMesh = null // Mesh name to highlight
+  highlightedMesh = null, // Mesh name to highlight
+  patternId = null // Pattern ID for dynamic pattern loading
 }) {
   const meshRef = useRef();
   const materialsRef = useRef(new Map()); // Track materials for updates
+  const originalTexturesRef = useRef(null); // Store original textures for default pattern
   
   // Get model configuration dynamically based on modelId
   const modelConfig = useMemo(() => getModelConfig(modelId), [modelId]);
   
-  // Load GLTF model and textures dynamically based on modelId
+  // Load GLTF model and base textures dynamically based on modelId
   const { scene } = useGLTF(modelConfig.model);
+  
+  // Determine diamond normal texture path based on pattern selection
+  const getDiamondNormalPath = () => {
+    if (patternId && patternId !== 'default') {
+      // Extract pattern info to determine correct path
+      const [modelNum, patternNum] = patternId.split('-');
+      if (patternNum === '1') {
+        return `/assets/patterns/${modelNum}/1.jpg`;
+      } else {
+        return `/assets/patterns/${modelNum}/0${patternNum}.jpg`;
+      }
+    }
+    return modelConfig.textures.diamondNormal; // Default diamond normal
+  };
+  
   const textures = useTexture({
     //baseColor: modelConfig.textures.baseColor,
     //normal: modelConfig.textures.normal,
-    diamondNormal: modelConfig.textures.diamondNormal,
+    diamondNormal: getDiamondNormalPath(),
     //roughness: modelConfig.textures.roughness,
     //metallic: modelConfig.textures.metallic,
     ao: modelConfig.textures.ao,
@@ -61,9 +78,12 @@ function Model3D({
     return 'frame'; // Default fallback
   };
   
-  // Configure textures on load
+  // Configure textures on load and store original textures
   useEffect(() => {
     if (textures) {
+      // Store original textures for default pattern restoration
+      originalTexturesRef.current = { ...textures };
+      
       Object.entries(textures).forEach(([key, texture]) => {
         if (texture && texture.colorSpace !== undefined) {
           texture.colorSpace = (key.includes('baseColor') || key.includes('stitch') || key.includes('brick')) 
@@ -110,7 +130,7 @@ function Model3D({
             fabricColor: finalFabricColor
           });
         } else {
-          // Use ShaderManager for fabric materials
+          // Use ShaderManager for fabric materials (synchronous)
           child.material = ShaderManager.createMaterial(
             finalFabricType, 
             finalFabricColor, 
@@ -122,7 +142,8 @@ function Model3D({
             material: child.material,
             type: finalFabricType,
             fabricColor: finalFabricColor,
-            stitchColor: finalStitchColor
+            stitchColor: finalStitchColor,
+            patternId: patternId
           });
         }
         
@@ -134,41 +155,56 @@ function Model3D({
     });
     
     console.log('📊 Parts Summary:', partCounts);
-  }, [scene, textures, fabricColor, stitchColor, fabricType, meshCustomizations, modelId]);
+  }, [scene, textures, fabricColor, stitchColor, fabricType, meshCustomizations, modelId, patternId]);
 
 // Handle dynamic material updates using ShaderManager
   useEffect(() => {
-    materialsRef.current.forEach((materialData, meshName) => {
-      const meshCustomization = meshCustomizations[meshName] || {};
-      const newFabricColor = meshCustomization.fabricColor || fabricColor;
-      const newStitchColor = meshCustomization.stitchColor || stitchColor;
+    const updateMaterials = async () => {
+      const updatePromises = [];
       
-      // Check if colors actually changed to avoid unnecessary updates
-      const fabricChanged = materialData.fabricColor !== newFabricColor;
-      const stitchChanged = materialData.stitchColor !== newStitchColor;
-      
-      if (fabricChanged || stitchChanged) {
-        if (materialData.type === 'standard') {
-          // Update standard PBR material
-          if (fabricChanged) {
-            materialData.material.color.set(newFabricColor);
-            materialData.fabricColor = newFabricColor;
+      materialsRef.current.forEach((materialData, meshName) => {
+        const meshCustomization = meshCustomizations[meshName] || {};
+        const newFabricColor = meshCustomization.fabricColor || fabricColor;
+        const newStitchColor = meshCustomization.stitchColor || stitchColor;
+        
+        // Check if colors or pattern actually changed to avoid unnecessary updates
+        const fabricChanged = materialData.fabricColor !== newFabricColor;
+        const stitchChanged = materialData.stitchColor !== newStitchColor;
+        const patternChanged = materialData.patternId !== patternId;
+        
+        if (fabricChanged || stitchChanged || patternChanged) {
+          if (materialData.type === 'standard') {
+            // Update standard PBR material
+            if (fabricChanged) {
+              materialData.material.color.set(newFabricColor);
+              materialData.fabricColor = newFabricColor;
+            }
+          } else {
+            // Update shader material using ShaderManager (now supports patterns)
+            const updatePromise = ShaderManager.updateMaterial(
+              materialData.material, 
+              materialData.type, 
+              fabricChanged ? newFabricColor : null, 
+              stitchChanged ? newStitchColor : null,
+              patternChanged ? patternId : null,
+              originalTexturesRef.current // Pass original textures for default pattern
+            ).then(() => {
+              if (fabricChanged) materialData.fabricColor = newFabricColor;
+              if (stitchChanged) materialData.stitchColor = newStitchColor;
+              if (patternChanged) materialData.patternId = patternId;
+            });
+            
+            updatePromises.push(updatePromise);
           }
-        } else {
-          // Update shader material using ShaderManager
-          ShaderManager.updateMaterial(
-            materialData.material, 
-            materialData.type, 
-            fabricChanged ? newFabricColor : null, 
-            stitchChanged ? newStitchColor : null
-          );
-          
-          if (fabricChanged) materialData.fabricColor = newFabricColor;
-          if (stitchChanged) materialData.stitchColor = newStitchColor;
         }
-      }
-    });
-  }, [fabricColor, stitchColor, meshCustomizations]);
+      });
+      
+      // Wait for all updates to complete
+      await Promise.all(updatePromises);
+    };
+    
+    updateMaterials();
+  }, [fabricColor, stitchColor, meshCustomizations, patternId]);
 
 // Handle mesh highlighting
   useEffect(() => {

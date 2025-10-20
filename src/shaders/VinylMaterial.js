@@ -113,15 +113,15 @@ export const createVinylMaterial = (fabricColor, stitchColor, textures) => {
       float aoIntensity = aoSample.r;
       vec3 afterAO = leatherBase * mix(0.5, 1.0, aoIntensity);
       
-      // Apply Diamond Normal layer (natural leather patterns)
+      // Apply Dynamic Pattern layer (vinyl patterns)
       vec2 diamondUV = vec2(vUv.x, 1.0 - vUv.y);
       vec4 diamondSample = texture2D(diamondNormalMap, diamondUV);
       
-      // Detect leather pattern areas
+      // Detect pattern areas for vinyl material
       float diamondLuminance = dot(diamondSample.rgb, vec3(0.299, 0.587, 0.114));
       float diamondMask = 1.0 - step(0.85, diamondLuminance);
       
-      // Blend natural leather pattern
+      // Blend dynamic pattern with vinyl base
       vec3 afterDiamond = mix(afterAO, diamondSample.rgb * afterAO, diamondMask * 0.6);
       
       // Apply stitching - Carroll leather has traditional, high-quality stitching

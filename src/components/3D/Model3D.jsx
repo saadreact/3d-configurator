@@ -21,16 +21,16 @@ function Model3D({
   // Load GLTF model and textures dynamically based on modelId
   const { scene } = useGLTF(modelConfig.model);
   const textures = useTexture({
-    baseColor: modelConfig.textures.baseColor,
-    normal: modelConfig.textures.normal,
+    //baseColor: modelConfig.textures.baseColor,
+    //normal: modelConfig.textures.normal,
     diamondNormal: modelConfig.textures.diamondNormal,
-    roughness: modelConfig.textures.roughness,
-    metallic: modelConfig.textures.metallic,
+    //roughness: modelConfig.textures.roughness,
+    //metallic: modelConfig.textures.metallic,
     ao: modelConfig.textures.ao,
     stitch: modelConfig.textures.stitch,
-    stitch1: modelConfig.textures.stitch1,
-    stitch2: modelConfig.textures.stitch2,
-    brick: modelConfig.textures.brick
+    //stitch1: modelConfig.textures.stitch1,
+    //stitch2: modelConfig.textures.stitch2,
+    //brick: modelConfig.textures.brick
   });
   
   // Define seat part categories for material assignment

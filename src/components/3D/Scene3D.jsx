@@ -25,7 +25,7 @@ function Scene3D({ modelId, stitchColor, fabricColor, fabricType, meshCustomizat
     }}>
       <Canvas
         camera={{ 
-          position: [3, 1, 3], 
+          position: [3, 2, 3], 
           fov: 60,
           near: 0.1,
           far: 1000
@@ -105,7 +105,7 @@ function Scene3D({ modelId, stitchColor, fabricColor, fabricType, meshCustomizat
           enableRotate={true}
           enableDamping={true}
           dampingFactor={0.05}
-          target={[0, 0, 0]}
+          target={[0,0,0]}
           zoomSpeed={0.5}
           minDistance={0.9}
           maxDistance={3}

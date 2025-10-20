@@ -6,16 +6,16 @@ export const getModelConfig = (modelId) => {
   return {
     model: `/assets/models/${modelId}/chair1_v03.glb`,
     textures: {
-      baseColor: `/assets/textures/${modelId}/base_color.jpg`,
-      normal: `/assets/textures/${modelId}/Base_Normal.jpg`,
+      //baseColor: `/assets/textures/${modelId}/base_color.jpg`,
+      //normal: `/assets/textures/${modelId}/Base_Normal.jpg`,
       diamondNormal: `/assets/textures/${modelId}/Diamond_Normal.jpg`,
-      metallic: `/assets/textures/${modelId}/Metallic.jpg`,
-      roughness: `/assets/textures/${modelId}/Roughness.jpg`,
+      //metallic: `/assets/textures/${modelId}/Metallic.jpg`,
+      //roughness: `/assets/textures/${modelId}/Roughness.jpg`,
       ao: `/assets/textures/${modelId}/AO.jpg`,
       stitch: `/assets/textures/${modelId}/stich_png.png`,
-      stitch1: `/assets/textures/${modelId}/stich_png1.png`,
-      stitch2: `/assets/textures/${modelId}/stich_png02.png`,
-      brick: `/assets/textures/${modelId}/brick.jpeg`
+      //stitch1: `/assets/textures/${modelId}/stich_png1.png`,
+      //stitch2: `/assets/textures/${modelId}/stich_png02.png`,
+      //brick: `/assets/textures/${modelId}/brick.jpeg`
     },
     scale: [1.5, 1.5, 1.5],
     position: [0, -0.5, 0],

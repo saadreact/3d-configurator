@@ -106,6 +106,14 @@ export const createCarrollLeatherMaterial = (fabricColor, stitchColor, textures,
       
       vec3 leatherBase = ambient + diffuse + specular;
       
+      // Apply dark color visibility boost for very dark fabrics
+      float fabricLuminance = dot(baseLeatherColor, vec3(0.299, 0.587, 0.114));
+      float darkBoost = 1.0;
+      if (fabricLuminance < 0.15) {
+        darkBoost = 1.0 + (0.15 - fabricLuminance) * 90.0;
+      }
+      leatherBase *= darkBoost;
+      
       // Apply AO with natural leather characteristics
       vec2 aoUV = vec2(vUv.x, 1.0 - vUv.y);
       vec4 aoSample = texture2D(aoMap, aoUV);
@@ -122,8 +130,11 @@ export const createCarrollLeatherMaterial = (fabricColor, stitchColor, textures,
       // Invert so darker areas represent pattern lines
       float diamondMask = 1.0 - diamondLuminance;
       
-      // Darken fabric color based on pattern
-      float darkFactor = 0.4; // how dark the patterns are (0.4 = 40% brightness)
+      // Darken fabric color based on pattern (with visibility boost for dark colors)
+      float darkFactor = 0.4;
+      if (fabricLuminance < 0.15) {
+        darkFactor = 0.5 + (0.15 - fabricLuminance) * 0.8;
+      }
       vec3 darkenedFabric = fabricColor * darkFactor;
       
       // Blend between base material and darkened pattern

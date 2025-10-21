@@ -167,7 +167,7 @@ function Scene3D({ modelId, stitchColor, fabricColor, fabricType, patternId, mes
         
         {/* Fill light from opposite side */}
         <directionalLight 
-          position={[-4, 6, -3]} 
+          position={[0, 6, -3]} 
           intensity={currentEnv.fillLightIntensity}
           color="#fff8e1"
         />
@@ -181,7 +181,7 @@ function Scene3D({ modelId, stitchColor, fabricColor, fabricType, patternId, mes
         
         {/* Additional spot for material highlights */}
         <spotLight
-          position={[3, 6, 8]}
+          position={[0, 6, 8]}
           angle={0.3}
           penumbra={0.1}
           intensity={currentEnv.spotLightIntensity}

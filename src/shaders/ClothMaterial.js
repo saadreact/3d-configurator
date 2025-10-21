@@ -108,6 +108,15 @@ export const createClothMaterial = (fabricColor, stitchColor, textures, ambientS
       
       vec3 leatherBase = ambient + diffuse + specular;
       
+      // Apply dark color visibility boost for very dark fabrics
+      float fabricLuminance = dot(baseLeatherColor, vec3(0.299, 0.587, 0.114));
+      float darkBoost = 1.0;
+      if (fabricLuminance < 0.15) {
+        // Boost brightness for dark colors to maintain pattern visibility
+        darkBoost = 1.0 + (0.15 - fabricLuminance) * 90.0;
+      }
+      leatherBase *= darkBoost;
+      
       // Apply AO with natural leather characteristics
       vec2 aoUV = vec2(vUv.x, 1.0 - vUv.y);
       vec4 aoSample = texture2D(aoMap, aoUV);
@@ -124,8 +133,12 @@ export const createClothMaterial = (fabricColor, stitchColor, textures, ambientS
       // Invert so darker areas represent pattern lines
       float diamondMask = 1.0 - diamondLuminance;
       
-      // Darken fabric color based on pattern
+      // Darken fabric color based on pattern (with visibility boost for dark colors)
       float darkFactor = 0.4; // how dark the patterns are (0.4 = 40% brightness)
+      // For very dark fabrics, use a lighter darkening to maintain pattern visibility
+      if (fabricLuminance < 0.15) {
+        darkFactor = 0.5 + (0.15 - fabricLuminance) * 0.8; // Lighter patterns on dark fabrics
+      }
       vec3 darkenedFabric = fabricColor * darkFactor;
       
       // Blend between base material and darkened pattern

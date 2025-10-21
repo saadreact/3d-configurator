@@ -108,22 +108,25 @@ export const createLeatherMaterial = (fabricColor, stitchColor, textures, ambien
       // Warm ambient for natural leather feel (dynamically adjusted)
       vec3 ambient = naturalLeather * ambientStrength;
       
-      // Material-specific specular with grain variation
-      vec3 reflectDir = reflect(-lightDir, normal);
-      float specPower = specularPower + 8.0 * grain; // Material-specific shininess + grain variation
-      float spec = pow(max(dot(viewDir, reflectDir), 0.0), specPower);
-      vec3 specular = vec3(specularIntensity) * spec * (0.7 + 0.3 * grain); // Material-specific intensity
-      
-      vec3 leatherBase = ambient + diffuse + specular;
-      
-      // Apply dark color visibility boost for very dark fabrics
+      // Apply dark color visibility boost BEFORE adding specular
       float fabricLuminance = dot(baseLeatherColor, vec3(0.299, 0.587, 0.114));
       float darkBoost = 1.0;
       if (fabricLuminance < 0.15) {
         // Boost brightness for dark colors to maintain pattern visibility
-        darkBoost = 1.0 + (0.15 - fabricLuminance) * 50.0;
+        darkBoost = 1.0 + (0.15 - fabricLuminance) * 125.0;
       }
-      leatherBase *= darkBoost;
+      
+      // Apply boost only to ambient and diffuse, keep specular natural
+      vec3 boostedDiffuse = (ambient + diffuse) * darkBoost;
+      
+      // Material-specific specular with grain variation (added AFTER boost)
+      vec3 reflectDir = reflect(-lightDir, normal);
+      float specPower = specularPower + 8.0 * grain;
+      float spec = pow(max(dot(viewDir, reflectDir), 0.0), specPower);
+      vec3 specular = vec3(specularIntensity) * spec * (0.7 + 0.3 * grain);
+      
+      // Combine boosted diffuse with natural specular
+      vec3 leatherBase = boostedDiffuse + specular;
       
       // Apply AO with natural leather characteristics
       vec2 aoUV = vec2(vUv.x, 1.0 - vUv.y);

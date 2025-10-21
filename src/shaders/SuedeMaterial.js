@@ -102,21 +102,23 @@ export const createSuedeMaterial = (fabricColor, stitchColor, textures, ambientS
       // Warm ambient for natural leather feel (dynamically adjusted)
       vec3 ambient = naturalLeather * ambientStrength;
       
-      // Material-specific specular (suede is very matte)
+      // Apply dark color visibility boost BEFORE adding specular
+      float fabricLuminance = dot(baseLeatherColor, vec3(0.299, 0.587, 0.114));
+      float darkBoost = 1.0;
+      if (fabricLuminance < 0.15) {
+        darkBoost = 1.0 + (0.15 - fabricLuminance) * 125.0;
+      }
+      
+      // Apply boost only to ambient and diffuse, keep specular natural
+      vec3 boostedDiffuse = (ambient + diffuse) * darkBoost;
+      
+      // Material-specific specular (suede is very matte) - added AFTER boost
       vec3 reflectDir = reflect(-lightDir, normal);
       float specPower = specularPower + 8.0 * grain;
       float spec = pow(max(dot(viewDir, reflectDir), 0.0), specPower);
       vec3 specular = vec3(specularIntensity) * spec * (0.7 + 0.3 * grain);
       
-      vec3 leatherBase = ambient + diffuse + specular;
-      
-      // Apply dark color visibility boost for very dark fabrics
-      float fabricLuminance = dot(baseLeatherColor, vec3(0.299, 0.587, 0.114));
-      float darkBoost = 1.0;
-      if (fabricLuminance < 0.15) {
-        darkBoost = 1.0 + (0.15 - fabricLuminance) * 50.0;
-      }
-      leatherBase *= darkBoost;
+      vec3 leatherBase = boostedDiffuse + specular;
       
       // Apply AO with natural leather characteristics
       vec2 aoUV = vec2(vUv.x, 1.0 - vUv.y);

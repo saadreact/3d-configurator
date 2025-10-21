@@ -7,7 +7,7 @@ import * as THREE from 'three';
  */
 export const createUltraleatherMaterial = (fabricColor, stitchColor, textures) => {
   // ✅ Load fine-grain procedural bump texture for extra realism
-  const leatherGrainTexture = new THREE.TextureLoader().load('/assets/fabrics/UltraFabric.png');
+  const leatherGrainTexture = new THREE.TextureLoader().load('/assets/fabrics/UltraLeather.png');
   leatherGrainTexture.wrapS = leatherGrainTexture.wrapT = THREE.RepeatWrapping;
   leatherGrainTexture.anisotropy = 8;
 

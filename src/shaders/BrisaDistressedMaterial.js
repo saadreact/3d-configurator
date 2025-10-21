@@ -5,7 +5,7 @@ import * as THREE from 'three';
  */
 export const createBrisaDistressedMaterial = (fabricColor, stitchColor, textures) => {
   // ✅ Load fine-grain procedural bump texture for extra realism
-  const leatherGrainTexture = new THREE.TextureLoader().load('/assets/fabrics/MiamiVinyl.png');
+  const leatherGrainTexture = new THREE.TextureLoader().load('/assets/fabrics/BrisaDistressed.png');
   leatherGrainTexture.wrapS = leatherGrainTexture.wrapT = THREE.RepeatWrapping;
   leatherGrainTexture.anisotropy = 8;
 

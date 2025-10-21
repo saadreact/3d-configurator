@@ -12,7 +12,7 @@ export const createLeatherMaterial = (fabricColor, stitchColor, textures) => {
     leatherGrainTexture = textures.grainTexture;
   } else {
     // Fallback to procedural texture if no grain texture provided
-    leatherGrainTexture = new THREE.TextureLoader().load('/assets/fabrics/CarrollLeather.png');
+    leatherGrainTexture = new THREE.TextureLoader().load('/assets/fabrics/PremiumLeather.png');
     leatherGrainTexture.wrapS = leatherGrainTexture.wrapT = THREE.RepeatWrapping;
     leatherGrainTexture.anisotropy = 8;
   }

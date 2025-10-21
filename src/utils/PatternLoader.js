@@ -10,12 +10,12 @@ import * as THREE from 'three';
 export const getModelPatterns = (modelId) => {
   const basePath = `/assets/patterns/${modelId}`;
   return [
-    { id: `${modelId}-1`, name: 'Pattern 1', path: `${basePath}/1.jpg` },
-    { id: `${modelId}-2`, name: 'Pattern 2', path: `${basePath}/02.jpg` },
-    { id: `${modelId}-3`, name: 'Pattern 3', path: `${basePath}/03.jpg` },
-    { id: `${modelId}-4`, name: 'Pattern 4', path: `${basePath}/04.jpg` },
-    { id: `${modelId}-5`, name: 'Pattern 5', path: `${basePath}/05.jpg` },
-    { id: `${modelId}-6`, name: 'Pattern 6', path: `${basePath}/06.jpg` }
+    { id: `${modelId}-1`, name: 'Pattern 1', path: `${basePath}/1.jpg`, preview: `${basePath}/1-preview.jpg` },
+    { id: `${modelId}-2`, name: 'Pattern 2', path: `${basePath}/02.jpg`, preview: `${basePath}/02-preview.jpg` },
+    { id: `${modelId}-3`, name: 'Pattern 3', path: `${basePath}/03.jpg`, preview: `${basePath}/03-preview.jpg` },
+    { id: `${modelId}-4`, name: 'Pattern 4', path: `${basePath}/04.jpg`, preview: `${basePath}/04-preview.jpg` },
+    { id: `${modelId}-5`, name: 'Pattern 5', path: `${basePath}/05.jpg`, preview: `${basePath}/05-preview.jpg` },
+    { id: `${modelId}-6`, name: 'Pattern 6', path: `${basePath}/06.jpg`, preview: `${basePath}/06-preview.jpg` }
   ];
 };
 
@@ -183,7 +183,7 @@ export const getPatternOptionsForModel = (modelId) => {
     id: pattern.id,
     name: pattern.name,
     path: pattern.path,
-    thumbnail: pattern.path // Same path can be used for thumbnails
+    thumbnail: pattern.preview || pattern.path // Use preview image for thumbnails
   }));
 };
 
@@ -195,7 +195,7 @@ export const getPatternOptions = () => {
     id: pattern.id,
     name: pattern.name,
     path: pattern.path,
-    thumbnail: pattern.path // Same path can be used for thumbnails
+    thumbnail: pattern.preview || pattern.path // Use preview image for thumbnails
   }));
 };
 

@@ -242,9 +242,9 @@ function CustomizationPanel({
         
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(4, 1fr)',
-          gap: '8px',
-          marginBottom: '12px'
+          gridTemplateColumns: 'repeat(7, 1fr)',
+          gap: '4px',
+          marginBottom: '6px'
         }}>
           {availablePatterns.map((pattern, index) => {
             const isSelected = patternId === pattern.id;
@@ -278,7 +278,7 @@ function CustomizationPanel({
                 {isDefault ? (
                   <div style={{
                     width: '100%',
-                    height: '30px',
+                    height: '50px',
                     background: 'linear-gradient(45deg, #f0f0f0 25%, transparent 25%, transparent 75%, #f0f0f0 75%), linear-gradient(45deg, #f0f0f0 25%, transparent 25%, transparent 75%, #f0f0f0 75%)',
                     backgroundSize: '8px 8px',
                     backgroundPosition: '0 0, 4px 4px',
@@ -294,7 +294,7 @@ function CustomizationPanel({
                 ) : (
                   <div style={{
                     width: '100%',
-                    height: '30px',
+                    height: '50px',
                     backgroundImage: pattern.thumbnail ? `url(${pattern.thumbnail})` : 'none',
                     backgroundSize: 'cover',
                     backgroundPosition: 'center',

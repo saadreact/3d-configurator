@@ -5,7 +5,7 @@ import * as THREE from 'three';
 /**
  * Creates a Carroll Leather material - authentic, premium leather with natural characteristics
  */
-export const createSuedeMaterial = (fabricColor, stitchColor, textures) => {
+export const createSuedeMaterial = (fabricColor, stitchColor, textures, ambientStrength = 0.5) => {
   // ✅ Load fine-grain procedural bump texture for extra realism
   const leatherGrainTexture = new THREE.TextureLoader().load('/assets/fabrics/SuedeMaterial.png');
   leatherGrainTexture.wrapS = leatherGrainTexture.wrapT = THREE.RepeatWrapping;
@@ -32,6 +32,7 @@ export const createSuedeMaterial = (fabricColor, stitchColor, textures) => {
     uniform sampler2D grainMap; // ✅ New fine-grain bump map
     uniform vec3 fabricColor;
     uniform vec3 stitchColor;
+    uniform float ambientStrength;
     varying vec2 vUv;
     varying vec3 vNormal;
     varying vec3 vWorldPosition;
@@ -96,8 +97,8 @@ export const createSuedeMaterial = (fabricColor, stitchColor, textures) => {
       float grainLighting = 0.85 + 0.15 * grain; // Subtle grain-based lighting
       vec3 diffuse = naturalLeather * NdotL * grainLighting * 0.8;
       
-      // Warm ambient for natural leather feel
-      vec3 ambient = naturalLeather * 0.5;
+      // Warm ambient for natural leather feel (dynamically adjusted)
+      vec3 ambient = naturalLeather * ambientStrength;
       
       // Subtle specular that varies with grain
       vec3 reflectDir = reflect(-lightDir, normal);
@@ -154,7 +155,8 @@ export const createSuedeMaterial = (fabricColor, stitchColor, textures) => {
       stitchMap: { value: textures.stitch },
       fabricColor: { value: new THREE.Color(fabricColor) },
       stitchColor: { value: new THREE.Color(stitchColor || '#ffffff') },
-      grainMap: { value: leatherGrainTexture } // ✅ Added uniform for fine-grain bump
+      grainMap: { value: leatherGrainTexture }, // ✅ Added uniform for fine-grain bump
+      ambientStrength: { value: ambientStrength }
     },
     vertexShader,
     fragmentShader,
@@ -165,13 +167,16 @@ export const createSuedeMaterial = (fabricColor, stitchColor, textures) => {
 /**
  * Updates Carroll Leather material uniforms for dynamic color changes
  */
-export const updateSuedeUniforms = (material, fabricColor, stitchColor) => {
+export const updateSuedeUniforms = (material, fabricColor, stitchColor, ambientStrength) => {
   if (material.uniforms) {
     if (fabricColor) {
       material.uniforms.fabricColor.value.set(fabricColor);
     }
     if (stitchColor) {
       material.uniforms.stitchColor.value.set(stitchColor);
+    }
+    if (ambientStrength !== undefined && ambientStrength !== null) {
+      material.uniforms.ambientStrength.value = ambientStrength;
     }
     material.needsUpdate = true;
   }

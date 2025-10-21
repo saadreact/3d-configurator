@@ -103,9 +103,10 @@ export class ShaderManager {
    * @param {string} fabricColor - Hex color for the fabric
    * @param {string} stitchColor - Hex color for stitching (if applicable)
    * @param {object} textures - Texture objects
+   * @param {number} ambientStrength - Ambient lighting strength (0.0 to 1.0)
    * @returns {THREE.Material} The created material
    */
-  static createMaterial(fabricType, fabricColor, stitchColor, textures) {
+  static createMaterial(fabricType, fabricColor, stitchColor, textures, ambientStrength = 0.5) {
     const fabricConfig = this.fabricTypes[fabricType];
     
     if (!fabricConfig) {
@@ -116,9 +117,9 @@ export class ShaderManager {
     const finalFabricConfig = this.fabricTypes[fabricType];
     // Create material based on type
     if (finalFabricConfig.hasStitching) {
-      return finalFabricConfig.createMaterial(fabricColor, stitchColor, textures);
+      return finalFabricConfig.createMaterial(fabricColor, stitchColor, textures, ambientStrength);
     } else {
-      return finalFabricConfig.createMaterial(fabricColor, textures);
+      return finalFabricConfig.createMaterial(fabricColor, textures, ambientStrength);
     }
   }
 
@@ -130,8 +131,9 @@ export class ShaderManager {
    * @param {string} stitchColor - New stitch color (if applicable)
    * @param {string} patternId - New pattern ID (if applicable)
    * @param {object} originalTextures - Original textures for default pattern restoration
+   * @param {number} ambientStrength - Ambient lighting strength (0.0 to 1.0)
    */
-  static async updateMaterial(material, fabricType, fabricColor, stitchColor, patternId = null, originalTextures = null) {
+  static async updateMaterial(material, fabricType, fabricColor, stitchColor, patternId = null, originalTextures = null, ambientStrength = null) {
     const fabricConfig = this.fabricTypes[fabricType];
     
     if (!fabricConfig) {
@@ -166,9 +168,9 @@ export class ShaderManager {
 
     // Update material colors based on type
     if (fabricConfig.hasStitching) {
-      fabricConfig.updateUniforms(material, fabricColor, stitchColor);
+      fabricConfig.updateUniforms(material, fabricColor, stitchColor, ambientStrength);
     } else {
-      fabricConfig.updateUniforms(material, fabricColor);
+      fabricConfig.updateUniforms(material, fabricColor, ambientStrength);
     }
   }
 

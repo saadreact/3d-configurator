@@ -1,4 +1,4 @@
-import React, { Suspense, useRef } from 'react';
+import React, { Suspense, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
@@ -64,8 +64,48 @@ function LoadingFallback() {
   );
 }
 
+// Lighting environment presets
+const LIGHTING_ENVIRONMENTS = {
+  bright: {
+    name: 'Bright Studio',
+    ambientIntensity: 0.6,
+    ambientColor: '#ffffff',
+    keyLightIntensity: 2.5,
+    fillLightIntensity: 1.5,
+    rimLightIntensity: 1.0,
+    spotLightIntensity: 2.0,
+    backgroundColor: '#f5f5f5',
+    ambientStrength: 1.0
+  },
+  daylight: {
+    name: 'Daylight Neutral',
+    ambientIntensity: 0.4,
+    ambientColor: '#ffffff',
+    keyLightIntensity: 2.2,
+    fillLightIntensity: 1.2,
+    rimLightIntensity: 0.8,
+    spotLightIntensity: 1.5,
+    backgroundColor: '#f5f5f5',
+    ambientStrength: 0.5
+  },
+  dark: {
+    name: 'Dark Moody',
+    ambientIntensity: 0.2,
+    ambientColor: '#6699cc',
+    keyLightIntensity: 1.8,
+    fillLightIntensity: 0.8,
+    rimLightIntensity: 0.5,
+    spotLightIntensity: 1.0,
+    backgroundColor: '#2a2a3a',
+    ambientStrength: 0.3
+  }
+};
+
 function Scene3D({ modelId, stitchColor, fabricColor, fabricType, patternId, meshCustomizations, highlightedMesh }) {
   const controlsRef = useRef();
+  const [lightingEnv, setLightingEnv] = useState('daylight');
+  
+  const currentEnv = LIGHTING_ENVIRONMENTS[lightingEnv];
   
   const resetCamera = () => {
     if (controlsRef.current) {
@@ -82,7 +122,7 @@ function Scene3D({ modelId, stitchColor, fabricColor, fabricType, patternId, mes
     <div style={{ 
       width: '100%', 
       height: '100%', 
-      background: '#f5f5f5',
+      background: currentEnv.backgroundColor,
       position: 'relative',
       margin: 0,
       padding: 0
@@ -102,17 +142,17 @@ function Scene3D({ modelId, stitchColor, fabricColor, fabricType, patternId, mes
           outputColorSpace: THREE.SRGBColorSpace
         }}
         shadows
-        style={{ background: '#f5f5f5' }}
+        style={{ background: currentEnv.backgroundColor }}
       >
-        {/* Set scene background to white */}
-        <color attach="background" args={['#f5f5f5']} />
-        {/* Improved lighting setup for materials and stitching */}
-        <ambientLight intensity={0.4} color="#ffffff" />
+        {/* Set scene background dynamically */}
+        <color attach="background" args={[currentEnv.backgroundColor]} />
+        {/* Dynamic lighting setup based on environment */}
+        <ambientLight intensity={currentEnv.ambientIntensity} color={currentEnv.ambientColor} />
         
         {/* Main key light */}
         <directionalLight 
           position={[5, 8, 5]} 
-          intensity={2.2}
+          intensity={currentEnv.keyLightIntensity}
           color="#ffffff"
           castShadow
           shadow-mapSize-width={2048}
@@ -128,14 +168,14 @@ function Scene3D({ modelId, stitchColor, fabricColor, fabricType, patternId, mes
         {/* Fill light from opposite side */}
         <directionalLight 
           position={[-4, 6, -3]} 
-          intensity={1.2}
+          intensity={currentEnv.fillLightIntensity}
           color="#fff8e1"
         />
         
         {/* Top rim light for definition */}
         <directionalLight 
           position={[0, 10, -6]} 
-          intensity={0.8}
+          intensity={currentEnv.rimLightIntensity}
           color="#ffffff"
         />
         
@@ -144,7 +184,7 @@ function Scene3D({ modelId, stitchColor, fabricColor, fabricType, patternId, mes
           position={[3, 6, 8]}
           angle={0.3}
           penumbra={0.1}
-          intensity={1.5}
+          intensity={currentEnv.spotLightIntensity}
           color="#ffffff"
         />
         
@@ -158,6 +198,7 @@ function Scene3D({ modelId, stitchColor, fabricColor, fabricType, patternId, mes
             patternId={patternId}
             meshCustomizations={meshCustomizations}
             highlightedMesh={highlightedMesh}
+            ambientStrength={currentEnv.ambientStrength}
           />
         </Suspense>
         
@@ -178,6 +219,57 @@ function Scene3D({ modelId, stitchColor, fabricColor, fabricType, patternId, mes
           autoRotate={false}
         />
       </Canvas>
+      
+      {/* Lighting Environment Controls */}
+      <div style={{
+        position: 'absolute',
+        top: '20px',
+        left: '20px',
+        display: 'flex',
+        gap: '8px',
+        zIndex: 10
+      }}>
+        {Object.entries(LIGHTING_ENVIRONMENTS).map(([key, env]) => (
+          <button
+            key={key}
+            onClick={() => setLightingEnv(key)}
+            style={{
+              padding: '10px 16px',
+              backgroundColor: lightingEnv === key 
+                ? 'rgba(0, 123, 255, 0.95)' 
+                : 'rgba(255, 255, 255, 0.85)',
+              color: lightingEnv === key ? 'white' : '#333',
+              border: lightingEnv === key ? 'none' : '1px solid #ddd',
+              borderRadius: '6px',
+              cursor: 'pointer',
+              fontSize: '13px',
+              fontWeight: lightingEnv === key ? '600' : '500',
+              boxShadow: lightingEnv === key 
+                ? '0 2px 8px rgba(0, 123, 255, 0.3)' 
+                : '0 2px 4px rgba(0,0,0,0.1)',
+              transition: 'all 0.2s ease',
+              backdropFilter: 'blur(10px)'
+            }}
+            onMouseEnter={(e) => {
+              if (lightingEnv !== key) {
+                e.target.style.backgroundColor = 'rgba(255, 255, 255, 0.95)';
+                e.target.style.transform = 'translateY(-1px)';
+                e.target.style.boxShadow = '0 3px 6px rgba(0,0,0,0.15)';
+              }
+            }}
+            onMouseLeave={(e) => {
+              if (lightingEnv !== key) {
+                e.target.style.backgroundColor = 'rgba(255, 255, 255, 0.85)';
+                e.target.style.transform = 'translateY(0)';
+                e.target.style.boxShadow = '0 2px 4px rgba(0,0,0,0.1)';
+              }
+            }}
+            title={`Switch to ${env.name} lighting`}
+          >
+            {env.name}
+          </button>
+        ))}
+      </div>
       
       {/* Reset Camera Button */}
       <button

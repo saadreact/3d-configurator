@@ -94,17 +94,17 @@ function CustomizationPanel({
   
   const fabricTypeOptions = [
     // Original fabric types
-    { id: 'leather', name: 'Premium Leather', icon: 'L', description: 'Luxury leather with natural texture' },
-    { id: 'cloth', name: 'Fabric Cloth', icon: 'F', description: 'Soft woven fabric material' },
-    { id: 'suede', name: 'Suede Material', icon: 'S', description: 'Soft brushed suede finish' },
-    { id: 'vinyl', name: 'Synthetic Vinyl', icon: 'V', description: 'Durable synthetic material' },
-    { id: 'mesh', name: 'Breathable Mesh', icon: 'M', description: 'Ventilated mesh fabric' },
-    { id: 'carbon', name: 'Carbon Fiber', icon: 'C', description: 'High-tech carbon fiber weave' },
+    { id: 'leather', name: 'Premium Leather', icon: 'L', description: 'Luxury leather with natural texture', image: '/assets/fabrics/PremiumLeather.png' },
+    { id: 'cloth', name: 'Fabric Cloth', icon: 'F', description: 'Soft woven fabric material', image: '/assets/fabrics/FabricCloth.png' },
+    { id: 'suede', name: 'Suede Material', icon: 'S', description: 'Soft brushed suede finish', image: '/assets/fabrics/SuedeMaterial.png' },
+    { id: 'vinyl', name: 'Synthetic Vinyl', icon: 'V', description: 'Durable synthetic material', image: '/assets/fabrics/SyntheticVinyl.png' },
+    { id: 'mesh', name: 'Breathable Mesh', icon: 'M', description: 'Ventilated mesh fabric', image: '/assets/fabrics/BreathableMesh.png' },
+    { id: 'carbon', name: 'Carbon Fiber', icon: 'C', description: 'High-tech carbon fiber weave', image: '/assets/fabrics/CarbonFiber.png' },
     // New commercial fabric types
-    { id: 'miami-vinyl', name: 'Miami Vinyl\'s', icon: 'MV', description: 'Premium marine-grade vinyl' },
-    { id: 'ultraleather', name: 'Ultraleather', icon: 'UL', description: 'High-performance synthetic leather' },
-    { id: 'brisa-distressed', name: 'Brisa Distressed', icon: 'BD', description: 'Weathered distressed leather look' },
-    { id: 'carroll-leather', name: 'Carroll Leather', icon: 'CL', description: 'Authentic premium leather collections' },
+    { id: 'miami-vinyl', name: 'Miami Vinyl\'s', icon: 'MV', description: 'Premium marine-grade vinyl', image: '/assets/fabrics/MiamiVinyl.png' },
+    { id: 'ultraleather', name: 'Ultraleather', icon: 'UL', description: 'High-performance synthetic leather', image: '/assets/fabrics/UltraLeather.png' },
+    { id: 'brisa-distressed', name: 'Brisa Distressed', icon: 'BD', description: 'Weathered distressed leather look', image: '/assets/fabrics/BrisaDistressed.png' },
+    { id: 'carroll-leather', name: 'Carroll Leather', icon: 'CL', description: 'Authentic premium leather collections', image: '/assets/fabrics/CarrollLeather.png' },
   ];
   
   // Load available patterns based on current model
@@ -180,48 +180,73 @@ function CustomizationPanel({
           Fabric Type
         </h3>
         
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '4px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '8px' }}>
           {fabricTypeOptions.map((option) => (
             <button
               key={option.id}
               onClick={() => onFabricTypeChange(option.id)}
               style={{
-                padding: '4px',
-                border: fabricType === option.id ? '2px solid #007bff' : '1px solid #ddd',
-                borderRadius: '4px',
-                background: fabricType === option.id ? '#f0f8ff' : '#ffffff',
+                padding: '6px',
+                border: fabricType === option.id ? '3px solid #007bff' : '2px solid #ddd',
+                borderRadius: '8px',
+                background: '#ffffff',
                 cursor: 'pointer',
                 textAlign: 'center',
                 transition: 'all 0.2s',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
-                gap: '2px',
-                minHeight: '45px'
+                gap: '6px',
+                minHeight: '70px',
+                position: 'relative',
+                overflow: 'hidden',
+                boxShadow: fabricType === option.id ? '0 2px 8px rgba(0, 123, 255, 0.3)' : 'none'
               }}
               title={option.description}
             >
-              <span style={{ 
-                fontSize: '10px', 
-                fontWeight: 'bold',
-                backgroundColor: fabricType === option.id ? '#007bff' : '#666',
-                color: 'white',
-                borderRadius: '50%',
-                width: '16px',
-                height: '16px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0
-              }}>{option.icon}</span>
+              {/* Fabric Image */}
+              <div style={{
+                width: '100%',
+                height: '40px',
+                backgroundImage: `url(${option.image})`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+                backgroundRepeat: 'no-repeat',
+                borderRadius: '4px',
+                border: '1px solid #eee'
+              }} />
+              
+              {/* Fabric Name */}
               <div style={{ 
                 fontSize: '8px', 
                 fontWeight: fabricType === option.id ? 'bold' : 'normal',
-                color: '#333',
-                lineHeight: '1.1'
+                color: fabricType === option.id ? '#007bff' : '#555',
+                lineHeight: '1.1',
+                textAlign: 'center'
               }}>
                 {option.name}
               </div>
+              
+              {/* Selection Indicator */}
+              {fabricType === option.id && (
+                <div style={{
+                  position: 'absolute',
+                  top: '4px',
+                  right: '4px',
+                  width: '18px',
+                  height: '18px',
+                  borderRadius: '50%',
+                  backgroundColor: '#007bff',
+                  color: 'white',
+                  fontSize: '11px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontWeight: 'bold'
+                }}>
+                  ✓
+                </div>
+              )}
             </button>
           ))}
         </div>
@@ -366,7 +391,7 @@ function CustomizationPanel({
             {/* Color Grid */}
             <div style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(6, 1fr)',
+              gridTemplateColumns: 'repeat(8, 1fr)',
               gap: '4px',
               maxHeight: '150px',
               overflowY: 'auto'
@@ -439,7 +464,7 @@ function CustomizationPanel({
             {/* Color Grid */}
             <div style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(6, 1fr)',
+              gridTemplateColumns: 'repeat(8, 1fr)',
               gap: '4px',
               maxHeight: '150px',
               overflowY: 'auto'

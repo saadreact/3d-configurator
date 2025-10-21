@@ -3,7 +3,7 @@ import * as THREE from 'three';
 /**
  * Creates a Carroll Leather material - authentic, premium leather with natural characteristics
  */
-export const createCarrollLeatherMaterial = (fabricColor, stitchColor, textures, ambientStrength = 0.5) => {
+export const createCarrollLeatherMaterial = (fabricColor, stitchColor, textures, ambientStrength = 0.5, specularPower = 18.0, specularIntensity = 0.35) => {
   // ✅ Load fine-grain procedural bump texture for extra realism
   const leatherGrainTexture = new THREE.TextureLoader().load('/assets/fabrics/CarrollLeather.png');
   leatherGrainTexture.wrapS = leatherGrainTexture.wrapT = THREE.RepeatWrapping;
@@ -31,6 +31,8 @@ export const createCarrollLeatherMaterial = (fabricColor, stitchColor, textures,
     uniform vec3 fabricColor;
     uniform vec3 stitchColor;
     uniform float ambientStrength;
+    uniform float specularPower;
+    uniform float specularIntensity;
     varying vec2 vUv;
     varying vec3 vNormal;
     varying vec3 vWorldPosition;
@@ -98,11 +100,11 @@ export const createCarrollLeatherMaterial = (fabricColor, stitchColor, textures,
       // Warm ambient for natural leather feel (dynamically adjusted)
       vec3 ambient = naturalLeather * ambientStrength;
       
-      // Subtle specular that varies with grain
+      // Material-specific specular (Carroll leather natural shine)
       vec3 reflectDir = reflect(-lightDir, normal);
-      float specPower = 16.0 + 8.0 * grain; // Grain affects shininess subtly
+      float specPower = specularPower + 8.0 * grain;
       float spec = pow(max(dot(viewDir, reflectDir), 0.0), specPower);
-      vec3 specular = vec3(0.1, 0.08, 0.06) * spec * (0.5 + 0.3 * grain); // Warm leather specular
+      vec3 specular = vec3(specularIntensity) * spec * (0.7 + 0.3 * grain);
       
       vec3 leatherBase = ambient + diffuse + specular;
       
@@ -110,7 +112,7 @@ export const createCarrollLeatherMaterial = (fabricColor, stitchColor, textures,
       float fabricLuminance = dot(baseLeatherColor, vec3(0.299, 0.587, 0.114));
       float darkBoost = 1.0;
       if (fabricLuminance < 0.15) {
-        darkBoost = 1.0 + (0.15 - fabricLuminance) * 90.0;
+        darkBoost = 1.0 + (0.15 - fabricLuminance) * 50.0;
       }
       leatherBase *= darkBoost;
       
@@ -165,7 +167,9 @@ export const createCarrollLeatherMaterial = (fabricColor, stitchColor, textures,
       fabricColor: { value: new THREE.Color(fabricColor) },
       stitchColor: { value: new THREE.Color(stitchColor || '#ffffff') },
       grainMap: { value: leatherGrainTexture }, // ✅ Added uniform for fine-grain bump
-      ambientStrength: { value: ambientStrength }
+      ambientStrength: { value: ambientStrength },
+      specularPower: { value: specularPower },
+      specularIntensity: { value: specularIntensity }
     },
     vertexShader,
     fragmentShader,
@@ -176,7 +180,7 @@ export const createCarrollLeatherMaterial = (fabricColor, stitchColor, textures,
 /**
  * Updates Carroll Leather material uniforms for dynamic color changes
  */
-export const updateCarrollLeatherUniforms = (material, fabricColor, stitchColor, ambientStrength) => {
+export const updateCarrollLeatherUniforms = (material, fabricColor, stitchColor, ambientStrength, specularPower, specularIntensity) => {
   if (material.uniforms) {
     if (fabricColor) {
       material.uniforms.fabricColor.value.set(fabricColor);
@@ -186,6 +190,12 @@ export const updateCarrollLeatherUniforms = (material, fabricColor, stitchColor,
     }
     if (ambientStrength !== undefined && ambientStrength !== null) {
       material.uniforms.ambientStrength.value = ambientStrength;
+    }
+    if (specularPower !== undefined && specularPower !== null) {
+      material.uniforms.specularPower.value = specularPower;
+    }
+    if (specularIntensity !== undefined && specularIntensity !== null) {
+      material.uniforms.specularIntensity.value = specularIntensity;
     }
     material.needsUpdate = true;
   }

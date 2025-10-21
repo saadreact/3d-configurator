@@ -39,61 +39,81 @@ export class ShaderManager {
       name: 'Premium Leather',
       hasStitching: true,
       createMaterial: createLeatherMaterial,
-      updateUniforms: updateLeatherUniforms
+      updateUniforms: updateLeatherUniforms,
+      specularPower: 20.0,
+      specularIntensity: 0.4
     },
     cloth: {
       name: 'Fabric Cloth',
       hasStitching: true,
       createMaterial: createClothMaterial,
-      updateUniforms: updateClothUniforms
+      updateUniforms: updateClothUniforms,
+      specularPower: 6.0,
+      specularIntensity: 0.1
     },
     suede: {
       name: 'Suede Material',
       hasStitching: true, // Now supports stitching
       createMaterial: createSuedeMaterial,
-      updateUniforms: updateSuedeUniforms
+      updateUniforms: updateSuedeUniforms,
+      specularPower: 8.0,
+      specularIntensity: 0.15
     },
     vinyl: {
       name: 'Synthetic Vinyl',
       hasStitching: true,
       createMaterial: createVinylMaterial,
-      updateUniforms: updateVinylUniforms
+      updateUniforms: updateVinylUniforms,
+      specularPower: 32.0,
+      specularIntensity: 0.6
     },
     mesh: {
       name: 'Breathable Mesh',
       hasStitching: true, // Now supports stitching (reinforcement threads)
       createMaterial: createMeshMaterial,
-      updateUniforms: updateMeshUniforms
+      updateUniforms: updateMeshUniforms,
+      specularPower: 10.0,
+      specularIntensity: 0.2
     },
     carbon: {
       name: 'Carbon Fiber',
       hasStitching: true, // Now supports stitching (binding threads)
       createMaterial: createCarbonFiberMaterial,
-      updateUniforms: updateCarbonFiberUniforms
+      updateUniforms: updateCarbonFiberUniforms,
+      specularPower: 48.0,
+      specularIntensity: 0.7
     },
     'miami-vinyl': {
       name: 'Miami Vinyl\'s',
       hasStitching: true,
       createMaterial: createMiamiVinylMaterial,
-      updateUniforms: updateMiamiVinylUniforms
+      updateUniforms: updateMiamiVinylUniforms,
+      specularPower: 28.0,
+      specularIntensity: 0.55
     },
     ultraleather: {
       name: 'Ultraleather',
       hasStitching: true,
       createMaterial: createUltraleatherMaterial,
-      updateUniforms: updateUltraleatherUniforms
+      updateUniforms: updateUltraleatherUniforms,
+      specularPower: 22.0,
+      specularIntensity: 0.45
     },
     'brisa-distressed': {
       name: 'Brisa Distressed',
       hasStitching: true,
       createMaterial: createBrisaDistressedMaterial,
-      updateUniforms: updateBrisaDistressedUniforms
+      updateUniforms: updateBrisaDistressedUniforms,
+      specularPower: 12.0,
+      specularIntensity: 0.25
     },
     'carroll-leather': {
       name: 'Carroll Leather',
       hasStitching: true,
       createMaterial: createCarrollLeatherMaterial,
-      updateUniforms: updateCarrollLeatherUniforms
+      updateUniforms: updateCarrollLeatherUniforms,
+      specularPower: 18.0,
+      specularIntensity: 0.35
     }
   };
 
@@ -115,11 +135,14 @@ export class ShaderManager {
     }
 
     const finalFabricConfig = this.fabricTypes[fabricType];
-    // Create material based on type
+    const specularPower = finalFabricConfig.specularPower || 20.0;
+    const specularIntensity = finalFabricConfig.specularIntensity || 0.4;
+    
+    // Create material based on type with material-specific specular properties
     if (finalFabricConfig.hasStitching) {
-      return finalFabricConfig.createMaterial(fabricColor, stitchColor, textures, ambientStrength);
+      return finalFabricConfig.createMaterial(fabricColor, stitchColor, textures, ambientStrength, specularPower, specularIntensity);
     } else {
-      return finalFabricConfig.createMaterial(fabricColor, textures, ambientStrength);
+      return finalFabricConfig.createMaterial(fabricColor, textures, ambientStrength, specularPower, specularIntensity);
     }
   }
 
@@ -166,11 +189,15 @@ export class ShaderManager {
       }
     }
 
-    // Update material colors based on type
+    // Get material-specific specular properties (if updating dynamically)
+    const specularPower = fabricConfig.specularPower || null;
+    const specularIntensity = fabricConfig.specularIntensity || null;
+    
+    // Update material colors and properties based on type
     if (fabricConfig.hasStitching) {
-      fabricConfig.updateUniforms(material, fabricColor, stitchColor, ambientStrength);
+      fabricConfig.updateUniforms(material, fabricColor, stitchColor, ambientStrength, specularPower, specularIntensity);
     } else {
-      fabricConfig.updateUniforms(material, fabricColor, ambientStrength);
+      fabricConfig.updateUniforms(material, fabricColor, ambientStrength, specularPower, specularIntensity);
     }
   }
 

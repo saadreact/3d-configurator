@@ -28,6 +28,9 @@ function CustomizationPanel({
   const [individualPalettes, setIndividualPalettes] = useState({});
   const [availablePatterns, setAvailablePatterns] = useState([]);
   const [patternThumbnails, setPatternThumbnails] = useState({});
+  const [hoveredFabric, setHoveredFabric] = useState(null);
+  const [hoveredPattern, setHoveredPattern] = useState(null);
+  const [hoverPosition, setHoverPosition] = useState({ x: 0, y: 0 });
   
   // Function to close other palettes when one opens
   const closeOtherPalettes = (currentPalette) => {
@@ -185,6 +188,12 @@ function CustomizationPanel({
             <button
               key={option.id}
               onClick={() => onFabricTypeChange(option.id)}
+              onMouseEnter={(e) => {
+                const rect = e.currentTarget.getBoundingClientRect();
+                setHoverPosition({ x: rect.left + rect.width / 2, y: rect.top });
+                setHoveredFabric(option);
+              }}
+              onMouseLeave={() => setHoveredFabric(null)}
               style={{
                 padding: '6px',
                 border: fabricType === option.id ? '3px solid #007bff' : '2px solid #ddd',
@@ -279,6 +288,12 @@ function CustomizationPanel({
               <button
                 key={pattern.id}
                 onClick={() => onPatternChange(pattern.id)}
+                onMouseEnter={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  setHoverPosition({ x: rect.left + rect.width / 2, y: rect.top });
+                  setHoveredPattern(pattern);
+                }}
+                onMouseLeave={() => setHoveredPattern(null)}
                 style={{
                   padding: '8px',
                   border: isSelected ? '3px solid #007bff' : '1px solid #ddd',
@@ -667,6 +682,88 @@ function CustomizationPanel({
       </div>
 
       
+      {/* Fabric Type Hover Popup */}
+      {hoveredFabric && (
+        <div style={{
+          position: 'fixed',
+          left: `${hoverPosition.x}px`,
+          top: `${hoverPosition.y - 220}px`,
+          transform: 'translateX(-50%)',
+          width: '200px',
+          backgroundColor: 'white',
+          border: '2px solid #007bff',
+          borderRadius: '8px',
+          padding: '12px',
+          boxShadow: '0 4px 12px rgba(0, 0, 0, 0.2)',
+          zIndex: 9999,
+          pointerEvents: 'none'
+        }}>
+          <div style={{
+            width: '100%',
+            height: '140px',
+            backgroundImage: `url(${hoveredFabric.image})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            borderRadius: '6px',
+            marginBottom: '8px',
+            border: '1px solid #ddd'
+          }} />
+          <div style={{
+            fontSize: '13px',
+            fontWeight: 'bold',
+            color: '#333',
+            marginBottom: '4px',
+            textAlign: 'center'
+          }}>
+            {hoveredFabric.name}
+          </div>
+          <div style={{
+            fontSize: '11px',
+            color: '#666',
+            textAlign: 'center',
+            lineHeight: '1.3'
+          }}>
+            {hoveredFabric.description}
+          </div>
+        </div>
+      )}
+      
+      {/* Pattern Hover Popup */}
+      {hoveredPattern && hoveredPattern.id !== 'default' && (
+        <div style={{
+          position: 'fixed',
+          left: `${hoverPosition.x}px`,
+          top: `${hoverPosition.y - 180}px`,
+          transform: 'translateX(-50%)',
+          width: '160px',
+          backgroundColor: 'white',
+          border: '2px solid #007bff',
+          borderRadius: '8px',
+          padding: '12px',
+          boxShadow: '0 4px 12px rgba(0, 0, 0, 0.2)',
+          zIndex: 9999,
+          pointerEvents: 'none'
+        }}>
+          <div style={{
+            width: '100%',
+            height: '120px',
+            backgroundImage: `url(${hoveredPattern.thumbnail})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            borderRadius: '6px',
+            marginBottom: '8px',
+            border: '1px solid #ddd'
+          }} />
+          <div style={{
+            fontSize: '12px',
+            fontWeight: 'bold',
+            color: '#333',
+            textAlign: 'center'
+          }}>
+            {hoveredPattern.name}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

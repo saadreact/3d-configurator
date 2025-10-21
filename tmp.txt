@@ -1,4 +1,4 @@
-      // Apply Diamond Normal layer (pattern overlay)
+// Apply Diamond Normal layer (pattern overlay)
 vec2 diamondUV = vec2(vUv.x, 1.0 - vUv.y);
 vec4 diamondSample = texture2D(diamondNormalMap, diamondUV);
 

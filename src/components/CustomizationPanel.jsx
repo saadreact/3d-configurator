@@ -165,41 +165,7 @@ function CustomizationPanel({
         Seat Customization
       </h2>
       
-      {/* MODEL SELECTION */}
-      <div style={{ marginBottom: '25px' }}>
-        <h3 style={{ 
-          margin: '0 0 15px 0', 
-          fontSize: '16px', 
-          color: '#555',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px'
-        }}>
-          Model Selection
-        </h3>
-        
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px' }}>
-          {AVAILABLE_MODELS.map(model => (
-            <button
-              key={model.id}
-              onClick={() => onModelIdChange(model.id)}
-              style={{
-                padding: '12px 8px',
-                border: modelId === model.id ? '2px solid #007bff' : '5px solid #ddd',
-                borderRadius: '6px',
-                background: modelId === model.id ? '#292f2fff' : '#292f2fff',
-                cursor: 'pointer',
-                textAlign: 'center',
-                transition: 'all 0.2s',
-                fontWeight: modelId === model.id ? 'bold' : 'normal'
-              }}
-              title={model.description}
-            >
-              {model.name}
-            </button>
-          ))}
-        </div>
-      </div>
+      
       
       {/* FABRIC TYPE SELECTION */}
       <div style={{ marginBottom: '25px' }}>
@@ -637,6 +603,45 @@ function CustomizationPanel({
           )}
         </div>
       </div>
+
+
+      {/* MODEL SELECTION */}
+      <div style={{ marginBottom: '25px' }}>
+        <h3 style={{ 
+          margin: '0 0 15px 0', 
+          fontSize: '16px', 
+          color: '#555',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px'
+        }}>
+          Model Selection
+        </h3>
+        
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px' }}>
+          {AVAILABLE_MODELS.map(model => (
+            <button
+              key={model.id}
+              onClick={() => onModelIdChange(model.id)}
+              style={{
+                padding: '12px 8px',
+                border: modelId === model.id ? '2px solid #007bff' : '5px solid #ddd',
+                borderRadius: '6px',
+                background: modelId === model.id ? '#292f2fff' : '#292f2fff',
+                cursor: 'pointer',
+                textAlign: 'center',
+                transition: 'all 0.2s',
+                fontWeight: modelId === model.id ? 'bold' : 'normal'
+              }}
+              title={model.description}
+            >
+              {model.name}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      
     </div>
   );
 }

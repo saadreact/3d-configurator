@@ -104,7 +104,7 @@ export const createCarrollLeatherMaterial = (fabricColor, stitchColor, textures,
       float fabricLuminance = dot(baseLeatherColor, vec3(0.299, 0.587, 0.114));
       float darkBoost = 1.0;
       if (fabricLuminance < 0.15) {
-        darkBoost = 1.0 + (0.15 - fabricLuminance) * 125.0;
+        darkBoost = 1.0 + (0.15 - fabricLuminance) * 3.0;
       }
       
       vec3 boostedDiffuse = (ambient + diffuse) * darkBoost;

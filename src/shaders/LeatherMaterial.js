@@ -113,7 +113,7 @@ export const createLeatherMaterial = (fabricColor, stitchColor, textures, ambien
       float darkBoost = 1.0;
       if (fabricLuminance < 0.15) {
         // Boost brightness for dark colors to maintain pattern visibility
-        darkBoost = 1.0 + (0.15 - fabricLuminance) * 125.0;
+        darkBoost = 1.0 + (0.15 - fabricLuminance) * 3.0;
       }
       
       // Apply boost only to ambient and diffuse, keep specular natural

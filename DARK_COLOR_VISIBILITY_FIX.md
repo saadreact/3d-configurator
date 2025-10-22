@@ -39,7 +39,7 @@ This uses the standard RGB-to-luminance conversion formula.
 float darkBoost = 1.0;
 if (fabricLuminance < 0.15) {
   // Progressive boost: darker colors get more boost
-  darkBoost = 1.0 + (0.15 - fabricLuminance) * 50.0;
+  darkBoost = 1.0 + (0.15 - fabricLuminance) * 3.0;
 }
 leatherBase *= darkBoost;
 ```
